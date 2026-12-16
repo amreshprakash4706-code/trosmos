@@ -59,7 +59,7 @@ OS now behaves like software you can live in rather than a demo.
 - **Documentation set**: architecture, data model, AI tools, theming, app SDK,
   security, upgrading, audit, roadmap and this changelog.
 
-### Changed
+ ### Changed
 
 - The shell is composed from focused components (`Desktop`, `MenuBar`, `Dock`,
   `StartMenu`, `Widgets`, `CommandPalette`, `NotificationCenter`,
