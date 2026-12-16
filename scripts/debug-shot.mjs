@@ -1,0 +1,11 @@
+﻿import { chromium } from "playwright";
+const b = await chromium.launch({ channel: "msedge" });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+p.on("console", m => { if (m.type() === "error") console.log("CONSOLE:", m.text()); });
+p.on("pageerror", e => console.log("PAGEERROR:", e.message));
+await p.goto("http://127.0.0.1:8080/", { waitUntil: "networkidle" }).catch(()=>{});
+await p.waitForTimeout(3000);
+console.log("TITLE:", await p.title());
+console.log("BODYTEXT:", (await p.locator("body").innerText()).slice(0, 400));
+await p.screenshot({ path: "screenshots/debug-lock.png" });
+await b.close();

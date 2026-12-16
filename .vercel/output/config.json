@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "framework": {
+    "name": "nitro",
+    "version": "3.0.261211-rc"
+  },
+  "overrides": {},
+  "routes": [
+    {
+      "src": "^(?:\\/(?<_0>(?:[\\s\\S]*[^/])?\\/*?))??\\/?$",
+      "headers": {
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "x-dns-prefetch-control": "off"
+      },
+      "continue": true
+    },
+    {
+      "src": "^\\/assets(?:\\/(?<_0>(?:[\\s\\S]*[^/])?\\/*?))??\\/?$",
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/assets/(.*)",
+      "status": 404,
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "continue": false
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/__server"
+    }
+  ]
+}
