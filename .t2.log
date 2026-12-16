@@ -1,0 +1,225 @@
+﻿Γ£ö injects before </head> (8.7948ms)
+Γ£ö injects the extensions script without a project id (2.9864ms)
+Γ£ö injects project id on the script and meta when provided (2.3749ms)
+Γ£ö does not duplicate grok:app_id (4.8741ms)
+Γ£ö omits x:creator tags without both creator values (3.6618ms)
+Γ£ö injects x:creator tags when both creator values are set (2.8512ms)
+Γ£ö escapes x:creator values (0.2079ms)
+Γ£ö does not duplicate x:creator tags (4.768ms)
+Γ£û platform chrome overwrites share-card metas and always sets og:title (3.875ms)
+Γ£ö does not duplicate twitter:card or og:title (5.5839ms)
+Γ£ö a baked site.image is treated as a custom card (2.1518ms)
+Γ£ö baked identity does not need a workspace filesystem (1.6916ms)
+Γ£ö a public card file wins over a baked site without card=custom (3.5512ms)
+Γ£ö public/og.png wins when jpg is absent (3.127ms)
+Γ£ö resolveOgCardAsset: disk file, then bake, then empty (placeholder) (4.45ms)
+Γ£ö snapshotOgIdentity stamps card=custom from a public card file (2.5049ms)
+Γ£ö snapshotOgIdentity stamps banner from public/x-banner.jpg (15.2605ms)
+Γ£ö emits x:game:image for a public host when site.banner is set (1.1537ms)
+Γ£ö does not emit x:game:image without a public host or banner (1.4541ms)
+Γ£ö site title Grok App is a real name, not a sentinel (0.9464ms)
+Γ£û published grok.me slug is still a title fallback (3.5547ms)
+Γ£ö rejects Vercel system hosts as og:image origins (0.1937ms)
+Γ£ö published VITE_PUBLIC_HOSTNAME wins over request Host for og:image (1.7559ms)
+Γ£ö vercel Host without a public hostname emits no og:image (0.6535ms)
+Γ£û emits og:image for a public host and prefers a custom card (1.0995ms)
+Γ£û placeholder og:image appends site.color when it is 6-digit hex (1.2734ms)
+Γ£û document title entities are not double-escaped on og:title (4.5051ms)
+Γ£ö site.json title wins over the host slug (1.0591ms)
+Γ£û injects into documents with no head element (3.4786ms)
+Γ£û streaming injector matches </HEAD> case-insensitively (4.2301ms)
+Γ£ö does not duplicate the extensions script (6.1294ms)
+Γ£ö is idempotent (5.8214ms)
+Γ£û uses the app name in the injected title tag (3.076ms)
+Γ£ö streaming injector handles </head> split across chunks (4.0377ms)
+Γ£ö streaming injector passes post-head chunks through untouched (3.8502ms)
+Γ£ö streaming injector falls back when no </head> is seen (3.4343ms)
+Γ£ö detects install query (0.4245ms)
+Γ£ö filters non-document paths (0.6514ms)
+Γ£ö strips install params from the app link (0.2587ms)
+Γ£ö names the install page from host slug (0.2067ms)
+Γ£ö rejects hosts that are not plain slugs (0.1247ms)
+Γ£ö renders install page markup (2.3702ms)
+Γ£ö escapes host-derived values in the install page (2.2447ms)
+Γ£ö renders the manifest with the per-app name (0.3781ms)
+Γ£ö vite config keeps the nitro serverDir wiring (0.7214ms)
+Γ£ö nitro middleware and its bundled assets exist (7.1123ms)
+Γ£ö vite plugin bakes og identity as a virtual module (0.5841ms)
+Γä╣ tests 47
+Γä╣ suites 0
+Γä╣ pass 39
+Γä╣ fail 8
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 317.7708
+
+Γ£û failing tests:
+
+test at scripts\grok-pwa-plugin.test.mjs:105:1
+Γ£û platform chrome overwrites share-card metas and always sets og:title (3.875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /property="og:title" content="Hello World"/. Input:
+  
+  '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><title>Hello World</title><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>'
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/grok-pwa-plugin.test.mjs:110:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><title>Hello World</title><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>',
+    expected: /property="og:title" content="Hello World"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts\grok-pwa-plugin.test.mjs:246:1
+Γ£û published grok.me slug is still a title fallback (3.5547ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /property="og:title" content="Wild Race"/. Input:
+  
+  '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><meta property="og:image" content="https://wild-race.grok.me/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>'
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/grok-pwa-plugin.test.mjs:250:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><meta property="og:image" content="https://wild-race.grok.me/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>',
+    expected: /property="og:title" content="Wild Race"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts\grok-pwa-plugin.test.mjs:305:1
+Γ£û emits og:image for a public host and prefers a custom card (1.0995ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /property="og:image" content="https:\/\/og\.grok\.me\/v1\/card\.png\?host=wild-race\.grok\.me&amp;title=Wild%20Race"/. Input:
+  
+  '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Wild Race"><meta property="og:image" content="https://wild-race.grok.me/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Wild Race"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>'
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/grok-pwa-plugin.test.mjs:311:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Wild Race"><meta property="og:image" content="https://wild-race.grok.me/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Wild Race"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>',
+    expected: /property="og:image" content="https:\/\/og\.grok\.me\/v1\/card\.png\?host=wild-race\.grok\.me&amp;title=Wild%20Race"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts\grok-pwa-plugin.test.mjs:326:1
+Γ£û placeholder og:image appends site.color when it is 6-digit hex (1.2734ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /property="og:image" content="https:\/\/og\.grok\.me\/v1\/card\.png\?host=wild-race\.grok\.me&amp;title=Wild%20Race&amp;color=FF4D2E"/. Input:
+  
+  '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Wild Race"><meta property="og:image" content="https://wild-race.grok.me/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Wild Race"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>'
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/grok-pwa-plugin.test.mjs:331:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Wild Race"><meta property="og:image" content="https://wild-race.grok.me/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Wild Race"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>',
+    expected: /property="og:image" content="https:\/\/og\.grok\.me\/v1\/card\.png\?host=wild-race\.grok\.me&amp;title=Wild%20Race&amp;color=FF4D2E"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts\grok-pwa-plugin.test.mjs:349:1
+Γ£û document title entities are not double-escaped on og:title (4.5051ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /property="og:title" content="Cats &amp; Dogs"/. Input:
+  
+  '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><title>Cats &amp; Dogs</title><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>'
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/grok-pwa-plugin.test.mjs:353:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><title>Cats &amp; Dogs</title><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>',
+    expected: /property="og:title" content="Cats &amp; Dogs"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts\grok-pwa-plugin.test.mjs:365:1
+Γ£û injects into documents with no head element (3.4786ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /property="og:title" content="Solo"/. Input:
+  
+  '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head><body>hi</body></html>'
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/grok-pwa-plugin.test.mjs:368:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head><body>hi</body></html>',
+    expected: /property="og:title" content="Solo"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts\grok-pwa-plugin.test.mjs:372:1
+Γ£û streaming injector matches </HEAD> case-insensitively (4.2301ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /property="og:title" content="x"/. Input:
+  
+  '<html><HEAD><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><title>x</title><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head><body>hello</body></html>'
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/grok-pwa-plugin.test.mjs:379:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<html><HEAD><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><title>x</title><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head><body>hello</body></html>',
+    expected: /property="og:title" content="x"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts\grok-pwa-plugin.test.mjs:397:1
+Γ£û uses the app name in the injected title tag (3.076ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /apple-mobile-web-app-title" content="Wild Race"/. Input:
+  
+  '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>'
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/grok-pwa-plugin.test.mjs:399:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<html><head><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Trosmos OS"><link rel="manifest" href="/__grok/manifest.webmanifest"><link rel="apple-touch-icon" href="/__grok/icon-180.png"><meta name="apple-mobile-web-app-title" content="Trosmos OS"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000"><script src="https://grok.com/grok-app-builder/extensions.js" defer></script></head></html>',
+    expected: /apple-mobile-web-app-title" content="Wild Race"/,
+    operator: 'match',
+    diff: 'simple'
+  }
