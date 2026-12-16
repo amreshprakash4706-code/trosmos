@@ -1,0 +1,49 @@
+{
+  "email": "qa-1797336595954@trosmos.local",
+  "gatedFilesHasLock": true,
+  "afterSignupSnippet": "Skip to desktop Trosmos Desktop File Edit View Window Help 1 new 1 Tue, Dec 15 17:40 Q QA Tester Sign out Trosmos AI Files Editor Terminal Notes Tasks CLOCK 17:40 Tuesday, December 15 TODAY Nothing left today. Open calendar TASKS No open tasks — add one QUICK NOTE SYSTEM",
+  "unknownAppHasNotFound": true,
+  "errors": [],
+  "results": [
+    {
+      "name": "qa-cont-lock-desktop.png",
+      "path": "C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\screenshots\\qa-cont-lock-desktop.png",
+      "snippet": "Trosmos OS Your workspace, in the browser. Files, notes, tasks, calendar, terminal and a gated AI copilot — all in one window manager that remembers exactly where you left off. 17:39 Tuesday, December 15 Trosmos OS Versi"
+    },
+    {
+      "name": "qa-cont-app-files-gated.png",
+      "path": "C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\screenshots\\qa-cont-app-files-gated.png",
+      "snippet": "Trosmos OS Your workspace, in the browser. Files, notes, tasks, calendar, terminal and a gated AI copilot — all in one window manager that remembers exactly where you left off. 17:39 Tuesday, December 15 Trosmos OS Versi"
+    },
+    {
+      "name": "qa-cont-share-gated.png",
+      "path": "C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\screenshots\\qa-cont-share-gated.png",
+      "snippet": "Trosmos OS Your workspace, in the browser. Files, notes, tasks, calendar, terminal and a gated AI copilot — all in one window manager that remembers exactly where you left off. 17:39 Tuesday, December 15 Trosmos OS Versi"
+    },
+    {
+      "name": "qa-cont-lock-mobile.png",
+      "path": "C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\screenshots\\qa-cont-lock-mobile.png",
+      "snippet": "Trosmos OS Version 6.0.0 · sign in to continue Continue with Google Continue with X OR USE EMAIL Email Password Sign in New here? Create an account Sessions are per-account. Your files, notes and window layout are privat"
+    },
+    {
+      "name": "qa-cont-desktop-after-signup.png",
+      "path": "C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\screenshots\\qa-cont-desktop-after-signup.png",
+      "snippet": "Skip to desktop Trosmos Desktop File Edit View Window Help 1 new 1 Tue, Dec 15 17:40 Q QA Tester Sign out Trosmos AI Files Editor Terminal Notes Tasks CLOCK 17:40 Tuesday, December 15 TODAY Nothing left today. Open calen"
+    },
+    {
+      "name": "qa-cont-app-notes.png",
+      "path": "C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\screenshots\\qa-cont-app-notes.png",
+      "snippet": "Skip to desktop Trosmos Notes File Edit View Window Help 1 new 1 Tue, Dec 15 17:40 Q QA Tester Sign out Trosmos AI Files Editor Terminal Notes Tasks CLOCK 17:40 Tuesday, December 15 TODAY Nothing left today. Open calenda"
+    },
+    {
+      "name": "qa-cont-viewer-error.png",
+      "path": "C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\screenshots\\qa-cont-viewer-error.png",
+      "snippet": "Skip to desktop Trosmos Viewer File Edit View Window Help 1 new 1 Tue, Dec 15 17:40 Q QA Tester Sign out Trosmos AI Files Editor Terminal Notes Tasks CLOCK 17:40 Tuesday, December 15 TODAY Nothing left today. Open calend"
+    },
+    {
+      "name": "qa-cont-unknown-app.png",
+      "path": "C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\screenshots\\qa-cont-unknown-app.png",
+      "snippet": "No such app Trosmos has no app called “notarealapp”. Back to your desktop"
+    }
+  ]
+}
