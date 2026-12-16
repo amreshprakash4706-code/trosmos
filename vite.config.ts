@@ -141,16 +141,14 @@ function authPopupPlugin(): Plugin {
   };
 }
 
-// Deploy target: **Vercel** is primary (the platform ships this app there via
-// `nitro({ preset: "vercel" })`). The Cloudflare Worker build stays available as
-// a secondary target behind `TROS_DEPLOY_TARGET=cloudflare` (see
-// `cloudflare.config.ts` + `npm run deploy:cloudflare`), never loaded by default:
-// workerd cannot start inside a path with spaces on Windows, and the default dev
-// loop must work everywhere.
+// Deploy target: Cloudflare Worker is used automatically on `vite build`
+// (or when `TROS_DEPLOY_TARGET=cloudflare` is set), while dev (`serve`) keeps
+// the local server free of workerd so Windows paths with spaces continue working.
 //
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 export default defineConfig(async ({ command, isPreview }) => {
-  const cloudflareTarget = process.env.TROS_DEPLOY_TARGET === "cloudflare";
+  const cloudflareTarget =
+    command === "build" || process.env.TROS_DEPLOY_TARGET === "cloudflare";
   const needsServerBundle = command === "build" || isPreview;
 
   return {
@@ -166,8 +164,8 @@ export default defineConfig(async ({ command, isPreview }) => {
     },
     resolve: { tsconfigPaths: true },
     plugins: [
-      // Cloudflare only when explicitly asked for: its plugin starts workerd even
-      // in dev, which must never be on the default path.
+      // Cloudflare only when building or explicitly asked for: its plugin starts
+      // workerd in dev, which must stay off the default local serve path.
       ...(cloudflareTarget
         ? [
             (await import("@cloudflare/vite-plugin")).cloudflare({
