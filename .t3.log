@@ -1,0 +1,53 @@
+﻿Γ£ö _migrations keys on basename, not path (1.474ms)
+Γ£ö a file already applied from another directory does not re-apply (2.4148ms)
+Γ£ö pending migrations are returned in name order (23.0305ms)
+Γ£ö non-.sql entries are dropped (readdir also yields the auth/ directory) (0.2966ms)
+Γ£û the auth schema ships outside the globbed directory (3.617ms)
+Γ£ö this workspace's auth schema copy is byte-identical to its source (1.2831ms)
+Γ£ö the copy check reads both files and catches an edit (53.8209ms)
+Γä╣ tests 7
+Γä╣ suites 0
+Γä╣ pass 6
+Γä╣ fail 1
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 313.9275
+
+Γ£û failing tests:
+
+test at scripts\migration-plan.test.mjs:59:1
+Γ£û the auth schema ships outside the globbed directory (3.617ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     name: '0001_auth.sql',
+  +     path: '0001_auth.sql'
+  +   },
+  +   {
+  +     name: '0002_trosmos.sql',
+  +     path: '0002_trosmos.sql'
+  +   },
+  +   {
+  +     name: '0003_trosmos_51.sql',
+  +     path: '0003_trosmos_51.sql'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/migration-plan.test.mjs:61:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: '0001_auth.sql', path: '0001_auth.sql' }, { name: '0002_trosmos.sql', path: '0002_trosmos.sql' }, { name: '0003_trosmos_51.sql', path: '0003_trosmos_51.sql' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

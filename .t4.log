@@ -1,0 +1,146 @@
+﻿Γ£ö keeps VITE_-prefixed string entries (2.4638ms)
+Γ£ö drops non-VITE keys, non-string values and malformed documents (0.2504ms)
+Γ£ö a missing app-env.json is a clean no-op (1.7069ms)
+Γ£ö reads the app env from a workspace (6.7177ms)
+Γ£ö an explicit process-env override wins over the file (0.3882ms)
+Γ£û the template ships auth off (2.9377ms)
+Γ£ö vite loadEnv resolves the wrapped value (6.2964ms)
+Γ£û the wrapped command runs with the app env applied (152.0289ms)
+Γ£û the wrapped command sees an explicit override, not the file value (129.9303ms)
+Γ£û the wrapper propagates the command's exit code (138.6151ms)
+Γ£ö a signal-killed command is never reported as success (144.6339ms)
+Γ£û the CLI still runs when invoked through a symlinked path (2.39ms)
+Γä╣ tests 12
+Γä╣ suites 0
+Γä╣ pass 7
+Γä╣ fail 5
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 741.5724
+
+Γ£û failing tests:
+
+test at scripts\with-app-env.test.mjs:62:1
+Γ£û the template ships auth off (2.9377ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   VITE_AUTH_ENABLED: 'true'
+  -   VITE_AUTH_ENABLED: 'false'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/with-app-env.test.mjs:63:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { VITE_AUTH_ENABLED: 'true' },
+    expected: { VITE_AUTH_ENABLED: 'false' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\with-app-env.test.mjs:76:1
+Γ£û the wrapped command runs with the app env applied (152.0289ms)
+  Error: Command failed: C:\Program Files\nodejs\node.exe C:\Users\hp\Documents\my websites and apps ever created\trosmos-os and website\scripts\with-app-env.mjs C:\Program Files\nodejs\node.exe -e process.stdout.write(String(process.env.VITE_AUTH_ENABLED));
+  (node:6300) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+  (Use `node --trace-deprecation ...` to show where the warning was created)
+  'C:\Program' is not recognized as an internal or external command,
+  operable program or batch file.
+  
+      at genericNodeError (node:internal/errors:999:15)
+      at wrappedFn (node:internal/errors:544:14)
+      at ChildProcess.exithandler (node:child_process:420:12)
+      at ChildProcess.emit (node:events:514:20)
+      at maybeClose (node:internal/child_process:1157:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:335:5) {
+    code: 1,
+    killed: false,
+    signal: null,
+    cmd: 'C:\\Program Files\\nodejs\\node.exe C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\scripts\\with-app-env.mjs C:\\Program Files\\nodejs\\node.exe -e process.stdout.write(String(process.env.VITE_AUTH_ENABLED));',
+    timedOut: false,
+    stdout: '',
+    stderr: "(node:6300) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n'C:\\Program' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n"
+  }
+
+test at scripts\with-app-env.test.mjs:86:1
+Γ£û the wrapped command sees an explicit override, not the file value (129.9303ms)
+  Error: Command failed: C:\Program Files\nodejs\node.exe C:\Users\hp\Documents\my websites and apps ever created\trosmos-os and website\scripts\with-app-env.mjs C:\Program Files\nodejs\node.exe -e process.stdout.write(String(process.env.VITE_AUTH_ENABLED));
+  (node:2524) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+  (Use `node --trace-deprecation ...` to show where the warning was created)
+  'C:\Program' is not recognized as an internal or external command,
+  operable program or batch file.
+  
+      at genericNodeError (node:internal/errors:999:15)
+      at wrappedFn (node:internal/errors:544:14)
+      at ChildProcess.exithandler (node:child_process:420:12)
+      at ChildProcess.emit (node:events:514:20)
+      at maybeClose (node:internal/child_process:1157:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:335:5) {
+    code: 1,
+    killed: false,
+    signal: null,
+    cmd: 'C:\\Program Files\\nodejs\\node.exe C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\scripts\\with-app-env.mjs C:\\Program Files\\nodejs\\node.exe -e process.stdout.write(String(process.env.VITE_AUTH_ENABLED));',
+    timedOut: false,
+    stdout: '',
+    stderr: "(node:2524) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n'C:\\Program' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n"
+  }
+
+test at scripts\with-app-env.test.mjs:95:1
+Γ£û the wrapper propagates the command's exit code (138.6151ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: Command failed: C:\Program Files\nodejs\node.exe C:\Users\hp\Documents\my websites and apps ever created\trosmos-os and website\scripts\with-app-env.mjs C:\Program Files\nodejs\node.exe -e process.exit(3)
+  (node:12056) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+  (Use `node --trace-deprecation ...` to show where the warning was created)
+  'C:\Program' is not recognized as an internal or external command,
+  operable program or batch file.
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/with-app-env.test.mjs:96:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Command failed: C:\Program Files\nodejs\node.exe C:\Users\hp\Documents\my websites and apps ever created\trosmos-os and website\scripts\with-app-env.mjs C:\Program Files\nodejs\node.exe -e process.exit(3)
+    (node:12056) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+    (Use `node --trace-deprecation ...` to show where the warning was created)
+    'C:\Program' is not recognized as an internal or external command,
+    operable program or batch file.
+    
+        at genericNodeError (node:internal/errors:999:15)
+        at wrappedFn (node:internal/errors:544:14)
+        at ChildProcess.exithandler (node:child_process:420:12)
+        at ChildProcess.emit (node:events:514:20)
+        at maybeClose (node:internal/child_process:1157:16)
+        at ChildProcess._handle.onexit (node:internal/child_process:335:5),
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at scripts\with-app-env.test.mjs:116:1
+Γ£û the CLI still runs when invoked through a symlinked path (2.39ms)
+  Error: EPERM: operation not permitted, symlink 'C:\Users\hp\Documents\my websites and apps ever created\trosmos-os and website\scripts' -> 'C:\Users\hp\AppData\Local\Temp\app-env-link-qsitCM\scripts'
+      at symlinkSync (node:fs:2362:11)
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/with-app-env.test.mjs:120:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'symlink',
+    path: 'C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\scripts',
+    dest: 'C:\\Users\\hp\\AppData\\Local\\Temp\\app-env-link-qsitCM\\scripts'
+  }

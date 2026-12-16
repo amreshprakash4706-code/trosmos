@@ -1,0 +1,7 @@
+node_modules/
+.trosmos-pgdata/
+.runtime/
+screenshots/
+.tanstack/
+.cloudflare/output/
+*.log

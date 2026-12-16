@@ -1,0 +1,60 @@
+﻿Γ£ö the flag predicate matches src/lib/auth (1.5737ms)
+Γ£ö reads the value a live dev server resolved (0.3782ms)
+Γ£ö a server started without the flag reads as sign-in on (0.1668ms)
+Γ£ö agreement passes (0.2362ms)
+Γ£ö divergence fails in either direction (0.3735ms)
+Γ£ö an unobservable dev server is indeterminate, not agreement (0.141ms)
+Γ£ö a dev server that cannot be reached probes as null (0.217ms)
+Γ£ö a server without the endpoint probes as null, not as agreement (0.3037ms)
+Γ£ö only a divergence warns the smoke verdict (1.1836ms)
+Γ£û the build side resolves the template's shipped app-env (2.216ms)
+Γ£û the CLI reports rather than silently passing when run via a symlink (25.9119ms)
+Γä╣ tests 11
+Γä╣ suites 0
+Γä╣ pass 9
+Γä╣ fail 2
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 191.8993
+
+Γ£û failing tests:
+
+test at scripts\check-auth-invariant.test.mjs:93:1
+Γ£û the build side resolves the template's shipped app-env (2.216ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/check-auth-invariant.test.mjs:94:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\check-auth-invariant.test.mjs:98:1
+Γ£û the CLI reports rather than silently passing when run via a symlink (25.9119ms)
+  Error: EPERM: operation not permitted, symlink 'C:\Users\hp\Documents\my websites and apps ever created\trosmos-os and website\scripts' -> 'C:\Users\hp\AppData\Local\Temp\auth-invariant-link-ocpVLg\scripts'
+      at symlinkSync (node:fs:2362:11)
+      at TestContext.<anonymous> (file:///C:/Users/hp/Documents/my%20websites%20and%20apps%20ever%20created/trosmos-os%20and%20website/scripts/check-auth-invariant.test.mjs:102:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'symlink',
+    path: 'C:\\Users\\hp\\Documents\\my websites and apps ever created\\trosmos-os and website\\scripts',
+    dest: 'C:\\Users\\hp\\AppData\\Local\\Temp\\auth-invariant-link-ocpVLg\\scripts'
+  }
