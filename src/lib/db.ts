@@ -158,5 +158,14 @@ export async function getPglite(): Promise<import("@electric-sql/pglite").PGlite
 
 export async function ensureDbReady(): Promise<void> {
   if (resolveDatabaseUrl()) return;
+  // Skip PGlite init during Vite build/prerender (no DATABASE_URL) and when
+  // auth is disabled, so a static SPA build for Cloudflare Pages doesn't crash
+  // trying to start an embedded Postgres binary on Windows.
+  if (
+    process.env.VITE_AUTH_ENABLED === "false" ||
+    (process.env.NODE_ENV === "production" && !process.env.DATABASE_URL)
+  ) {
+    return;
+  }
   await getSql();
 }

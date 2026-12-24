@@ -1,0 +1,1 @@
+import{F as e,L as t}from"./index-B5V70Z5t.js";import{o as n,t as r}from"./LockScreen-DzGV2x1i.js";var i=t();function a(){let{user:t,isPending:a}=n();return a?i.jsx(`div`,{className:`aurora grid min-h-screen place-items-center text-muted`,children:`Loading session…`}):t?i.jsx(e,{to:`/`}):i.jsx(r,{title:`Sign in to Trosmos`})}export{a as component};

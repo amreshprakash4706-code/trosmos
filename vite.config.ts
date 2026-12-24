@@ -147,9 +147,8 @@ function authPopupPlugin(): Plugin {
 //
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 export default defineConfig(async ({ command, isPreview }) => {
-  const cloudflareTarget =
-    command === "build" || process.env.TROS_DEPLOY_TARGET === "cloudflare";
-  const needsServerBundle = command === "build" || isPreview;
+  const cloudflareTarget = false;
+  const needsServerBundle = false;
 
   return {
     server: {
@@ -163,6 +162,7 @@ export default defineConfig(async ({ command, isPreview }) => {
       strictPort: true,
     },
     resolve: { tsconfigPaths: true },
+    build: { outDir: "dist" },
     plugins: [
       // Cloudflare only when building or explicitly asked for: its plugin starts
       // workerd in dev, which must stay off the default local serve path.
@@ -206,7 +206,7 @@ export default defineConfig(async ({ command, isPreview }) => {
       // PWA head + ?install=1 tutorial page; runs before Start.
       grokPwaPlugin(),
       tailwindcss(),
-      tanstackStart(),
+      tanstackStart({ spa: { enabled: true, prerender: { outputPath: "/index.html" } } }),
       viteReact(),
     ],
   };

@@ -1,0 +1,3750 @@
+import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Activity, AlertTriangle, AppWindow, Archive, Bell, BellOff, Bug, Calculator, Calendar, Check, CheckCheck, CheckCircle2, CheckSquare, ChevronDown, CircleHelp, Clipboard, Clock, Combine, Command, CornerDownLeft, Delete, FileCode, FileText, Folder, Globe, History, Image, Inbox, Info, Keyboard, Layers, LayoutGrid, LockKeyhole, LogOut, Maximize2, Minimize2, Play, Plus, Search, Settings, Settings2, Sparkles, SquareTerminal, StickyNote, Trash2, Ungroup, Unlock, Wifi, WifiOff, X, XCircle } from "lucide-react";
+import { At as saveDesktopFn, E as createFileFn, H as dismissNotifFn, It as setSettingsFn, Jt as workspacesFn, Kt as updateTodoFn, Mt as searchFn, N as decode, Nt as searchHistoryFn, O as createNoteFn, Rt as statsFn, dt as loadDesktopFn, f as applyMutationFn, ft as loadLayoutFn, jt as saveLayoutFn, lt as listTodosFn, nt as listEventsExpandedFn, ot as listNotificationsFn, p as bootOs, pt as markNotifFn, vt as notificationActionFn, zt as switchWorkspaceFn } from "./HomeGate-CinQuiI8.js";
+import { i as searchApps, n as APP_CATALOG, r as DEFAULT_DOCK, t as APP_BY_ID } from "./catalog-DvpCXZaR.js";
+import { r as matchShortcut, t as formatShortcut } from "./shortcuts-De_TPBnC.js";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { create } from "zustand";
+import { c as formatBytes, l as formatClock, t as DEFAULT_SETTINGS, u as formatLongDate } from "./core-HvINOM8n.js";
+import { i as signOut } from "./client-B2vTl_6l.js";
+import { i as hasGateSessionMarker } from "./server-B77GFZTe.js";
+import { a as useCurrentUser, n as Wallpaper, r as TrosmosMark } from "./LockScreen-ByhDl-1v.js";
+import { o as applyTheme, s as resolveAutoTheme } from "./router-C8DSG4Gh.js";
+// src/os/store.ts
+function viewport() {
+	if (typeof window === "undefined") return {
+		w: 1280,
+		h: 800
+	};
+	return {
+		w: window.innerWidth,
+		h: window.innerHeight
+	};
+}
+function isMobile() {
+	return viewport().w < 720;
+}
+function workArea() {
+	const { w, h } = viewport();
+	const mobile = w < 720;
+	return {
+		x: 0,
+		y: 36,
+		w,
+		h: h - 36 - (mobile ? 64 : 72)
+	};
+}
+function clampWin(win) {
+	const { w, h } = viewport();
+	const menubar = 36;
+	const dock = 84;
+	const ww = Math.min(Math.max(win.w, 280), w);
+	const hh = Math.min(Math.max(win.h, 200), Math.max(200, h - menubar - 20));
+	const x = Math.min(Math.max(0, win.x), Math.max(0, w - 80));
+	const y = Math.min(Math.max(menubar, win.y), Math.max(menubar, h - dock - 40));
+	return {
+		...win,
+		x,
+		y,
+		w: ww,
+		h: hh
+	};
+}
+function snapFromPoint(x, y) {
+	const area = workArea();
+	const edge = 22;
+	const midY = area.y + area.h / 2;
+	if (y < area.y + edge) return {
+		x: area.x,
+		y: area.y,
+		w: area.w,
+		h: area.h,
+		kind: "max"
+	};
+	if (x < edge && y < midY) return {
+		x: area.x,
+		y: area.y,
+		w: Math.floor(area.w / 2),
+		h: Math.floor(area.h / 2),
+		kind: "tl"
+	};
+	if (x < edge && y >= midY) return {
+		x: area.x,
+		y: midY,
+		w: Math.floor(area.w / 2),
+		h: Math.ceil(area.h / 2),
+		kind: "bl"
+	};
+	if (x > area.w - edge && y < midY) return {
+		x: Math.floor(area.w / 2),
+		y: area.y,
+		w: Math.ceil(area.w / 2),
+		h: Math.floor(area.h / 2),
+		kind: "tr"
+	};
+	if (x > area.w - edge && y >= midY) return {
+		x: Math.floor(area.w / 2),
+		y: midY,
+		w: Math.ceil(area.w / 2),
+		h: Math.ceil(area.h / 2),
+		kind: "br"
+	};
+	if (x < edge) return {
+		x: area.x,
+		y: area.y,
+		w: Math.floor(area.w / 2),
+		h: area.h,
+		kind: "left"
+	};
+	if (x > area.w - edge) return {
+		x: Math.floor(area.w / 2),
+		y: area.y,
+		w: Math.ceil(area.w / 2),
+		h: area.h,
+		kind: "right"
+	};
+	return null;
+}
+function snapRect(kind) {
+	const a = workArea();
+	const hw = Math.floor(a.w / 2);
+	const hh = Math.floor(a.h / 2);
+	if (kind === "max") return {
+		x: a.x,
+		y: a.y,
+		w: a.w,
+		h: a.h,
+		kind
+	};
+	if (kind === "left") return {
+		x: a.x,
+		y: a.y,
+		w: hw,
+		h: a.h,
+		kind
+	};
+	if (kind === "right") return {
+		x: a.x + hw,
+		y: a.y,
+		w: a.w - hw,
+		h: a.h,
+		kind
+	};
+	if (kind === "tl") return {
+		x: a.x,
+		y: a.y,
+		w: hw,
+		h: hh,
+		kind
+	};
+	if (kind === "tr") return {
+		x: a.x + hw,
+		y: a.y,
+		w: a.w - hw,
+		h: hh,
+		kind
+	};
+	if (kind === "bl") return {
+		x: a.x,
+		y: a.y + hh,
+		w: hw,
+		h: a.h - hh,
+		kind
+	};
+	if (kind === "br") return {
+		x: a.x + hw,
+		y: a.y + hh,
+		w: a.w - hw,
+		h: a.h - hh,
+		kind
+	};
+	return {
+		x: a.x,
+		y: a.y,
+		w: a.w,
+		h: a.h,
+		kind: "max"
+	};
+}
+var seq = 1;
+var useOs = create((set, get) => ({
+	settings: DEFAULT_SETTINGS,
+	windows: [],
+	zTop: 10,
+	focusedId: null,
+	startOpen: false,
+	paletteOpen: false,
+	notifOpen: false,
+	switcherOpen: false,
+	snap: null,
+	desktopIcons: DEFAULT_DOCK.slice(0, 6).map((id, i) => ({
+		id: `desk_${id}`,
+		appId: id,
+		x: 18,
+		y: 56 + i * 92,
+		kind: "app",
+		label: APP_BY_ID[id]?.name
+	})),
+	selection: [],
+	rubber: null,
+	contextMenu: null,
+	cwd: "/Home",
+	online: true,
+	syncPending: 0,
+	toasts: [],
+	workspaceId: null,
+	dockApps: DEFAULT_DOCK,
+	mobileApp: null,
+	wallpaperOverride: null,
+	locked: false,
+	missionOpen: false,
+	hydrated: false,
+	layoutReady: false,
+	setSettings: (s) => set({ settings: {
+		...get().settings,
+		...s
+	} }),
+	openApp: (appId, payload, forceNew) => {
+		const def = APP_BY_ID[appId];
+		if (!def) return null;
+		const existing = !forceNew && def.singleton ? get().windows.find((w) => w.appId === appId) : void 0;
+		if (existing) {
+			const mobile = isMobile() && get().settings.mobileSingleWindow;
+			set({
+				windows: get().windows.map((w) => {
+					if (w.id === existing.id) return {
+						...w,
+						minimized: false,
+						z: get().zTop + 1,
+						payload: payload || w.payload,
+						maximized: mobile ? true : w.maximized
+					};
+					if (mobile && !w.minimized) return {
+						...w,
+						minimized: true
+					};
+					return w;
+				}),
+				zTop: get().zTop + 1,
+				focusedId: existing.id,
+				startOpen: false,
+				paletteOpen: false,
+				mobileApp: appId
+			});
+			return existing.id;
+		}
+		const { w: vw, h: vh } = viewport();
+		const mobile = vw < 720;
+		const offset = get().windows.length % 6 * 22;
+		const id = `win_${seq++}_${appId}`;
+		const z = get().zTop + 1;
+		const win = clampWin({
+			id,
+			appId,
+			title: def.name,
+			x: mobile ? 0 : Math.round((vw - def.defaultSize.w) / 2) + offset,
+			y: mobile ? 36 : 64 + offset,
+			w: mobile ? vw : def.defaultSize.w,
+			h: mobile ? vh - 36 - 64 : def.defaultSize.h,
+			z,
+			minimized: false,
+			maximized: mobile,
+			payload
+		});
+		set({
+			windows: [...mobile && get().settings.mobileSingleWindow ? get().windows.map((w) => ({
+				...w,
+				minimized: true
+			})) : get().windows, win],
+			zTop: z,
+			focusedId: id,
+			startOpen: false,
+			paletteOpen: false,
+			mobileApp: appId
+		});
+		return id;
+	},
+	focus: (id) => {
+		const z = get().zTop + 1;
+		const mobile = isMobile() && get().settings.mobileSingleWindow;
+		const target = get().windows.find((w) => w.id === id);
+		set({
+			windows: get().windows.map((w) => {
+				if (w.id === id) return {
+					...w,
+					z,
+					minimized: false,
+					maximized: mobile ? true : w.maximized
+				};
+				if (mobile && !w.minimized) return {
+					...w,
+					minimized: true
+				};
+				return w;
+			}),
+			zTop: z,
+			focusedId: id,
+			mobileApp: target?.appId ?? get().mobileApp
+		});
+	},
+	close: (id) => {
+		const next = get().windows.filter((w) => w.id !== id);
+		set({
+			windows: next,
+			focusedId: next.at(-1)?.id ?? null,
+			mobileApp: next.at(-1)?.appId ?? null
+		});
+	},
+	minimize: (id) => set({
+		windows: get().windows.map((w) => w.id === id ? {
+			...w,
+			minimized: true
+		} : w),
+		focusedId: get().focusedId === id ? null : get().focusedId
+	}),
+	toggleMax: (id) => {
+		const area = workArea();
+		set({ windows: get().windows.map((w0) => {
+			if (w0.id !== id) return w0;
+			if (w0.maximized || w0.snapped === "max") {
+				const prev = w0.prev || {
+					x: 80,
+					y: 80,
+					w: 640,
+					h: 420
+				};
+				return {
+					...w0,
+					maximized: false,
+					snapped: null,
+					...prev
+				};
+			}
+			return {
+				...w0,
+				maximized: true,
+				snapped: "max",
+				prev: w0.prev || {
+					x: w0.x,
+					y: w0.y,
+					w: w0.w,
+					h: w0.h
+				},
+				x: area.x,
+				y: area.y,
+				w: area.w,
+				h: area.h
+			};
+		}) });
+	},
+	move: (id, x, y) => set({ windows: get().windows.map((w) => w.id === id ? {
+		...w,
+		x,
+		y,
+		maximized: false,
+		snapped: w.snapped === "max" ? null : w.snapped
+	} : w) }),
+	resize: (id, x, y, w, h) => set({ windows: get().windows.map((win) => win.id === id ? {
+		...win,
+		x,
+		y,
+		w,
+		h,
+		maximized: false,
+		snapped: null
+	} : win) }),
+	restoreWindow: (id) => get().focus(id),
+	setSnap: (s) => set({ snap: s }),
+	applySnap: (id, snap) => set({
+		windows: get().windows.map((w) => w.id === id ? {
+			...w,
+			x: snap.x,
+			y: snap.y,
+			w: snap.w,
+			h: snap.h,
+			maximized: snap.kind === "max",
+			snapped: snap.kind,
+			prev: w.prev || {
+				x: w.x,
+				y: w.y,
+				w: w.w,
+				h: w.h
+			}
+		} : w),
+		snap: null
+	}),
+	restoreFromSnap: (id) => set({ windows: get().windows.map((w) => {
+		if (w.id !== id) return w;
+		const prev = w.prev || {
+			x: 80,
+			y: 80,
+			w: 640,
+			h: 420
+		};
+		return {
+			...w,
+			...prev,
+			maximized: false,
+			snapped: null
+		};
+	}) }),
+	cascade: () => {
+		set({ windows: get().windows.map((w, i) => w.minimized ? w : {
+			...w,
+			maximized: false,
+			snapped: null,
+			x: 48 + i * 28,
+			y: 56 + i * 28
+		}) });
+	},
+	tile: (mode) => {
+		const id = get().focusedId;
+		if (mode === "quad") {
+			const vis = get().windows.filter((x) => !x.minimized);
+			if (!vis.length) return;
+			const { w, h } = viewport();
+			const cols = Math.ceil(Math.sqrt(vis.length));
+			const rows = Math.ceil(vis.length / cols);
+			const ww = Math.floor(w / cols);
+			const hh = Math.floor((h - 36 - 72) / rows);
+			set({ windows: get().windows.map((win) => {
+				if (win.minimized) return win;
+				const i = vis.findIndex((v) => v.id === win.id);
+				const c = i % cols;
+				const r = Math.floor(i / cols);
+				return {
+					...win,
+					maximized: false,
+					snapped: "quad",
+					x: c * ww,
+					y: 36 + r * hh,
+					w: ww,
+					h: hh
+				};
+			}) });
+			return;
+		}
+		if (!id) return;
+		const rect = snapRect(mode);
+		get().applySnap(id, rect);
+	},
+	cycle: () => {
+		const vis = get().windows.filter((w) => !w.minimized);
+		if (!vis.length) return;
+		vis.sort((a, b) => a.z - b.z);
+		const focused = get().focusedId;
+		const next = vis[(vis.findIndex((w) => w.id === focused) + 1) % vis.length];
+		get().focus(next.id);
+	},
+	closeFocused: () => {
+		const id = get().focusedId;
+		if (id) get().close(id);
+	},
+	closeAll: () => set({
+		windows: [],
+		focusedId: null,
+		mobileApp: null,
+		missionOpen: false
+	}),
+	groupWindows: (ids) => {
+		const groupId = `grp_${Date.now().toString(16)}`;
+		set({ windows: get().windows.map((w) => ids.includes(w.id) ? {
+			...w,
+			groupId
+		} : w) });
+	},
+	ungroup: (id) => set({ windows: get().windows.map((w) => w.id === id ? {
+		...w,
+		groupId: null
+	} : w) }),
+	setStart: (v) => set({
+		startOpen: v,
+		paletteOpen: v ? false : get().paletteOpen,
+		notifOpen: false
+	}),
+	setPalette: (v) => set({
+		paletteOpen: v,
+		startOpen: false,
+		notifOpen: false
+	}),
+	setNotif: (v) => set({
+		notifOpen: v,
+		startOpen: false,
+		paletteOpen: false
+	}),
+	setSwitcher: (v) => set({ switcherOpen: v }),
+	setContext: (m) => set({ contextMenu: m }),
+	setCwd: (p) => set({ cwd: p }),
+	setOnline: (v) => set({ online: v }),
+	setSyncPending: (n) => set({ syncPending: Math.max(0, n) }),
+	pushToast: (toast) => {
+		const id = `toast_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+		set((s) => ({ toasts: [...s.toasts.slice(-3), {
+			...toast,
+			id
+		}] }));
+		return id;
+	},
+	dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+	setWorkspace: (id) => set({ workspaceId: id }),
+	setDock: (ids) => set({ dockApps: ids }),
+	setMobileApp: (id) => set({ mobileApp: id }),
+	setWallpaperOverride: (v) => set({ wallpaperOverride: v }),
+	setLocked: (v) => set({ locked: v }),
+	setHydrated: (v) => set({ hydrated: v }),
+	setLayoutReady: (v) => set({ layoutReady: v }),
+	setMission: (v) => set({
+		missionOpen: v,
+		startOpen: false,
+		paletteOpen: false,
+		notifOpen: false,
+		switcherOpen: false
+	}),
+	setIcons: (icons) => set({ desktopIcons: icons }),
+	selectIcons: (ids, additive) => set({ selection: additive ? [.../* @__PURE__ */ new Set([...get().selection, ...ids])] : ids }),
+	toggleIcon: (id) => set({ selection: get().selection.includes(id) ? get().selection.filter((x) => x !== id) : [...get().selection, id] }),
+	moveIcons: (ids, dx, dy) => set({ desktopIcons: get().desktopIcons.map((ic) => ids.includes(ic.id) ? {
+		...ic,
+		x: Math.max(8, ic.x + dx),
+		y: Math.max(44, ic.y + dy)
+	} : ic) }),
+	setRubber: (r) => set({ rubber: r }),
+	hydrateLayout: (windows) => set((() => {
+		const { w, h } = viewport();
+		const mobile = w < 720;
+		const single = mobile && get().settings.mobileSingleWindow;
+		const restored = windows.map((wi, i) => {
+			const base = {
+				...wi,
+				z: 10 + i
+			};
+			if (!mobile) return clampWin(base);
+			return {
+				...base,
+				x: 0,
+				y: 36,
+				w,
+				h: Math.max(240, h - 36 - 64),
+				maximized: true,
+				minimized: single ? i !== windows.length - 1 : base.minimized
+			};
+		});
+		const top = [...restored].reverse().find((x) => !x.minimized) ?? restored.at(-1) ?? null;
+		return {
+			windows: restored,
+			zTop: 10 + windows.length,
+			focusedId: top?.id ?? null,
+			mobileApp: single ? restored.at(-1)?.appId ?? null : get().mobileApp
+		};
+	})()),
+	serialize: () => get().windows
+}));
+/**
+* The running OS is scriptable on purpose.
+*
+* Extensions, bookmarklets, the command palette and the QA harness all drive the
+* same store, so `window.trosmos` is part of the public surface (documented in
+* docs/APP_SDK.md) rather than a debug leak.
+*/
+if (typeof window !== "undefined") window.trosmos = useOs;
+// src/lib/trosmos/offline.ts
+/** IndexedDB-backed offline mutation queue for Notes, Tasks, and VFS metadata. */
+var DB_NAME = "trosmos-offline";
+var STORE = "mutations";
+function openDb() {
+	return new Promise((resolve, reject) => {
+		const req = indexedDB.open(DB_NAME, 1);
+		req.onupgradeneeded = () => {
+			const db = req.result;
+			if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" });
+		};
+		req.onsuccess = () => resolve(req.result);
+		req.onerror = () => reject(req.error);
+	});
+}
+async function enqueueLocal(op, payload, idempotencyKey) {
+	const rec = {
+		id: idempotencyKey || `off_${Date.now().toString(16)}_${Math.random().toString(16).slice(2, 8)}`,
+		idempotencyKey: idempotencyKey || `off_${Date.now().toString(16)}_${Math.random().toString(16).slice(2, 8)}`,
+		op,
+		payload,
+		status: "pending",
+		createdAt: Date.now(),
+		attempts: 0
+	};
+	rec.id = rec.idempotencyKey;
+	const db = await openDb();
+	await new Promise((resolve, reject) => {
+		const tx = db.transaction(STORE, "readwrite");
+		tx.objectStore(STORE).put(rec);
+		tx.oncomplete = () => resolve();
+		tx.onerror = () => reject(tx.error);
+	});
+	db.close();
+	return rec;
+}
+async function listQueued() {
+	if (typeof indexedDB === "undefined") return [];
+	const db = await openDb();
+	const rows = await new Promise((resolve, reject) => {
+		const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+		req.onsuccess = () => resolve(req.result || []);
+		req.onerror = () => reject(req.error);
+	});
+	db.close();
+	return rows.sort((a, b) => a.createdAt - b.createdAt);
+}
+async function updateQueued(id, patch) {
+	const db = await openDb();
+	await new Promise((resolve, reject) => {
+		const tx = db.transaction(STORE, "readwrite");
+		const store = tx.objectStore(STORE);
+		const get = store.get(id);
+		get.onsuccess = () => {
+			const cur = get.result;
+			if (!cur) return;
+			store.put({
+				...cur,
+				...patch
+			});
+		};
+		tx.oncomplete = () => resolve();
+		tx.onerror = () => reject(tx.error);
+	});
+	db.close();
+}
+async function removeQueued(id) {
+	const db = await openDb();
+	await new Promise((resolve, reject) => {
+		const tx = db.transaction(STORE, "readwrite");
+		tx.objectStore(STORE).delete(id);
+		tx.oncomplete = () => resolve();
+		tx.onerror = () => reject(tx.error);
+	});
+	db.close();
+}
+function isBrowserOnline() {
+	if (typeof navigator === "undefined") return true;
+	return navigator.onLine;
+}
+async function flushQueue(apply) {
+	const rows = await listQueued();
+	let applied = 0;
+	let failed = 0;
+	let stuck = 0;
+	for (const rec of rows) {
+		if (rec.status === "applied") {
+			await removeQueued(rec.id);
+			continue;
+		}
+		if (rec.status === "error" && rec.attempts >= 5) {
+			stuck += 1;
+			continue;
+		}
+		await updateQueued(rec.id, {
+			status: "syncing",
+			attempts: rec.attempts + 1
+		});
+		try {
+			await apply(rec);
+			await removeQueued(rec.id);
+			applied += 1;
+		} catch (err) {
+			failed += 1;
+			await updateQueued(rec.id, {
+				status: "error",
+				error: err instanceof Error ? err.message : "Failed"
+			});
+		}
+	}
+	return {
+		applied,
+		failed,
+		stuck
+	};
+}
+// src/lib/auth/gates.tsx
+var subscribeToNothing = () => () => {};
+var noGateSessionOnServer = () => false;
+/**
+* Minimal signed-in identity chip + sign-out. Restyle freely (see the
+* `design-ui` skill). Sign-out is only shown when auth is enabled (the
+* disabled-auth dev user has nothing to sign out of) and the session is not
+* gate-materialized — behind the gate the next request signs the viewer
+* straight back in, so a sign-out control there is a broken loop.
+*/
+function UserButton() {
+	const user = useCurrentUser();
+	const [signingOut, setSigningOut] = useState(false);
+	const gateSession = useSyncExternalStore(subscribeToNothing, hasGateSessionMarker, noGateSessionOnServer);
+	if (!user) return null;
+	const label = user.displayName ?? user.primaryEmail ?? "Account";
+	return /* @__PURE__ */ jsxs("div", {
+		className: "flex items-center gap-2",
+		children: [
+			user.profileImageUrl ? /* @__PURE__ */ jsx("img", {
+				src: user.profileImageUrl,
+				alt: "",
+				className: "h-8 w-8 rounded-full object-cover"
+			}) : /* @__PURE__ */ jsx("span", {
+				className: "grid h-8 w-8 place-items-center rounded-full bg-black/10 text-sm font-medium dark:bg-surface-3",
+				children: label.charAt(0).toUpperCase()
+			}),
+			/* @__PURE__ */ jsx("span", {
+				className: "text-sm font-medium",
+				children: label
+			}),
+			!gateSession && /* @__PURE__ */ jsx("button", {
+				type: "button",
+				disabled: signingOut,
+				onClick: () => {
+					setSigningOut(true);
+					signOut().catch(() => setSigningOut(false));
+				},
+				className: "cursor-pointer text-sm underline-offset-4 opacity-70 hover:underline disabled:cursor-wait disabled:no-underline",
+				children: signingOut ? "Signing out…" : "Sign out"
+			})
+		]
+	});
+}
+// src/lib/trosmos/pin.ts
+/**
+* Session PIN — a convenience lock, not a cryptographic boundary.
+*
+* Trosmos runs in your browser; the session cookie is the real credential. The
+* PIN stops a shoulder-surfer on an unlocked laptop, so it is stored as a salted
+* SHA-256 hex digest and never kept in plaintext. That is deliberately cheap:
+* a 6-digit PIN has ~20 bits of entropy and could be brute-forced offline, which
+* is fine for its purpose and stated here so nobody mistakes it for encryption.
+*/
+var SALT = "trosmos-session-pin-v1";
+async function hashPin(pin) {
+	const data = new TextEncoder().encode(`${SALT}:${pin}`);
+	const digest = await crypto.subtle.digest("SHA-256", data);
+	return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function verifyPin(pin, expected) {
+	if (!expected) return true;
+	const got = await hashPin(pin);
+	if (got.length !== expected.length) return false;
+	let diff = 0;
+	for (let i = 0; i < got.length; i += 1) diff |= got.charCodeAt(i) ^ expected.charCodeAt(i);
+	return diff === 0;
+}
+function isValidPin(pin) {
+	return /^\d{4,8}$/.test(pin);
+}
+// src/os/settings-sync.ts
+/**
+* One write path for settings.
+*
+* Every surface (Settings, the menu bar, the command palette, extensions) calls
+* `patchSettings`, which repaints the OS immediately and coalesces the network
+* write, so rapid slider drags cost one request instead of thirty. The server
+* response is authoritative and replaces the optimistic value.
+*/
+var pending = {};
+var timer = null;
+var inflight = false;
+async function flush() {
+	if (inflight) return;
+	const patch = pending;
+	pending = {};
+	if (Object.keys(patch).length === 0) return;
+	inflight = true;
+	try {
+		const saved = await setSettingsFn({ data: patch });
+		if (saved && typeof saved === "object") useOs.getState().setSettings(saved);
+	} catch (err) {
+		pending = {
+			...patch,
+			...pending
+		};
+		if (typeof console !== "undefined") console.warn("Trosmos: settings not saved yet", err);
+		timer = setTimeout(() => void flush(), 4e3);
+	} finally {
+		inflight = false;
+	}
+}
+function patchSettings(patch, opts = {}) {
+	const next = {
+		...useOs.getState().settings,
+		...patch
+	};
+	useOs.getState().setSettings(next);
+	pending = {
+		...pending,
+		...patch
+	};
+	if (timer) clearTimeout(timer);
+	if (opts.immediate) flush();
+	else timer = setTimeout(() => void flush(), 350);
+}
+if (typeof window !== "undefined") window.trosmosSettings = patchSettings;
+// src/os/icons.tsx
+var MAP = {
+	sparkles: Sparkles,
+	folder: Folder,
+	"file-code": FileCode,
+	"square-terminal": SquareTerminal,
+	"sticky-note": StickyNote,
+	"check-square": CheckSquare,
+	calendar: Calendar,
+	settings: Settings,
+	activity: Activity,
+	search: Search,
+	image: Image,
+	"file-text": FileText,
+	archive: Archive,
+	calculator: Calculator,
+	clock: Clock,
+	clipboard: Clipboard,
+	"layout-grid": LayoutGrid,
+	history: History,
+	layers: Layers,
+	bug: Bug,
+	globe: Globe,
+	play: Play,
+	"circle-help": CircleHelp
+};
+var TINT = {
+	ai: "from-violet-500 to-blue-500",
+	files: "from-amber-400 to-orange-500",
+	editor: "from-sky-400 to-blue-600",
+	terminal: "from-zinc-600 to-zinc-800",
+	notes: "from-yellow-300 to-amber-500",
+	tasks: "from-emerald-400 to-teal-600",
+	calendar: "from-rose-400 to-pink-600",
+	settings: "from-slate-400 to-slate-600",
+	monitor: "from-cyan-400 to-blue-500",
+	search: "from-blue-400 to-indigo-500",
+	photos: "from-fuchsia-400 to-purple-600",
+	viewer: "from-red-400 to-rose-600",
+	archive: "from-orange-400 to-amber-700",
+	calculator: "from-indigo-400 to-violet-600",
+	clock: "from-teal-400 to-cyan-600",
+	clipboard: "from-violet-400 to-purple-600",
+	apps: "from-blue-500 to-cyan-400",
+	activity: "from-slate-400 to-zinc-600",
+	workspaces: "from-blue-400 to-violet-500",
+	developer: "from-green-400 to-emerald-700",
+	browser: "from-cyan-400 to-blue-600",
+	media: "from-pink-400 to-rose-500",
+	help: "from-blue-300 to-indigo-500"
+};
+function AppGlyph({ id, icon, size = 18, className = "" }) {
+	const Icon = MAP[icon || ""] || Folder;
+	return /* @__PURE__ */ jsx("span", {
+		className: `inline-grid place-items-center rounded-xl bg-gradient-to-br ${TINT[id] || "from-blue-500 to-violet-600"} text-white shadow-inner ${className}`,
+		style: {
+			width: size + 14,
+			height: size + 14
+		},
+		children: /* @__PURE__ */ jsx(Icon, {
+			size,
+			strokeWidth: 2.1
+		})
+	});
+}
+// src/apps/host.tsx
+var FilesApp = lazy(() => import("./Files-EL5VhkLE.js").then((m) => ({ default: m.FilesApp })));
+var EditorApp = lazy(() => import("./Editor-BUlNEyjR.js").then((m) => ({ default: m.EditorApp })));
+var TerminalApp = lazy(() => import("./Terminal-CBHiUDO8.js").then((m) => ({ default: m.TerminalApp })));
+var NotesApp = lazy(() => import("./Notes-wIa8cl6x.js").then((m) => ({ default: m.NotesApp })));
+var TasksApp = lazy(() => import("./Tasks-xEXhMliU.js").then((m) => ({ default: m.TasksApp })));
+var CalendarApp = lazy(() => import("./Calendar-Cw66cYNo.js").then((m) => ({ default: m.CalendarApp })));
+var SettingsApp = lazy(() => import("./Settings-DCkK-0xp.js").then((m) => ({ default: m.SettingsApp })));
+var AiApp = lazy(() => import("./Ai-C4TtNvnI.js").then((m) => ({ default: m.AiApp })));
+var util = (key) => lazy(() => import("./Utilities-CbY59DZK.js").then((m) => ({ default: m[key] })));
+var CalculatorApp = util("CalculatorApp");
+var ClockApp = util("ClockApp");
+var ClipboardApp = util("ClipboardApp");
+var HelpApp = util("HelpApp");
+var PhotosApp = util("PhotosApp");
+var ViewerApp = util("ViewerApp");
+var ArchiveApp = util("ArchiveApp");
+var MediaApp = util("MediaApp");
+var BrowserApp = util("BrowserApp");
+var SearchApp = util("SearchApp");
+var MonitorApp = util("MonitorApp");
+var ActivityApp = util("ActivityApp");
+var WorkspacesApp = util("WorkspacesApp");
+var AppsLibrary = util("AppsLibrary");
+var DeveloperApp = util("DeveloperApp");
+var AppErrorBoundary = class extends Component {
+	state = {
+		error: null,
+		attempt: 0
+	};
+	static getDerivedStateFromError(err) {
+		return { error: err instanceof Error ? err.message : "This app crashed." };
+	}
+	componentDidCatch(err) {
+		console.error(`[trosmos] app ${this.props.appId} crashed`, err instanceof Error ? err.name : "unknown");
+	}
+	render() {
+		if (!this.state.error) return /* @__PURE__ */ jsx("div", {
+			className: "min-h-0 flex-1 overflow-hidden bg-scrim",
+			children: this.props.children
+		}, this.state.attempt);
+		return /* @__PURE__ */ jsx("div", {
+			className: "grid h-full place-items-center p-6 text-center",
+			role: "alert",
+			children: /* @__PURE__ */ jsxs("div", {
+				className: "max-w-sm space-y-3",
+				children: [
+					/* @__PURE__ */ jsxs("p", {
+						className: "font-display text-lg",
+						children: [APP_BY_ID[this.props.appId]?.name ?? "App", " stopped working"]
+					}),
+					/* @__PURE__ */ jsx("p", {
+						className: "text-sm text-muted",
+						children: "Your other windows and data are unaffected. Reloading the app usually fixes a stale build."
+					}),
+					/* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "cursor-pointer rounded-lg bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white",
+						onClick: () => this.setState((s) => ({
+							error: null,
+							attempt: s.attempt + 1
+						})),
+						children: "Reload app"
+					}),
+					/* @__PURE__ */ jsx("p", {
+						className: "text-xs text-faint",
+						children: this.state.error
+					})
+				]
+			})
+		});
+	}
+};
+function LoadingApp({ appId }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: "grid h-full place-items-center p-6 text-center",
+		"aria-busy": "true",
+		children: /* @__PURE__ */ jsxs("div", {
+			className: "space-y-2",
+			children: [/* @__PURE__ */ jsxs("p", {
+				className: "text-sm text-muted",
+				children: [
+					"Opening ",
+					APP_BY_ID[appId]?.name ?? "app",
+					"…"
+				]
+			}), /* @__PURE__ */ jsx("div", {
+				className: "mx-auto h-1 w-28 overflow-hidden rounded-full bg-surface-2",
+				children: /* @__PURE__ */ jsx("div", { className: "h-full w-1/2 animate-pulse rounded-full bg-[var(--accent)]" })
+			})]
+		})
+	});
+}
+function AppHost({ appId, windowId, payload }) {
+	const inner = (() => {
+		switch (appId) {
+			case "files": return /* @__PURE__ */ jsx(FilesApp, { payload });
+			case "editor": return /* @__PURE__ */ jsx(EditorApp, { payload });
+			case "terminal": return /* @__PURE__ */ jsx(TerminalApp, {});
+			case "notes": return /* @__PURE__ */ jsx(NotesApp, { payload });
+			case "tasks": return /* @__PURE__ */ jsx(TasksApp, { payload });
+			case "calendar": return /* @__PURE__ */ jsx(CalendarApp, { payload });
+			case "settings": return /* @__PURE__ */ jsx(SettingsApp, {});
+			case "ai": return /* @__PURE__ */ jsx(AiApp, {});
+			case "calculator": return /* @__PURE__ */ jsx(CalculatorApp, {});
+			case "clock": return /* @__PURE__ */ jsx(ClockApp, {});
+			case "clipboard": return /* @__PURE__ */ jsx(ClipboardApp, {});
+			case "help": return /* @__PURE__ */ jsx(HelpApp, {});
+			case "photos": return /* @__PURE__ */ jsx(PhotosApp, { payload });
+			case "viewer": return /* @__PURE__ */ jsx(ViewerApp, { payload });
+			case "archive": return /* @__PURE__ */ jsx(ArchiveApp, { payload });
+			case "media": return /* @__PURE__ */ jsx(MediaApp, { payload });
+			case "browser": return /* @__PURE__ */ jsx(BrowserApp, {});
+			case "search": return /* @__PURE__ */ jsx(SearchApp, {});
+			case "monitor": return /* @__PURE__ */ jsx(MonitorApp, {});
+			case "activity": return /* @__PURE__ */ jsx(ActivityApp, {});
+			case "workspaces": return /* @__PURE__ */ jsx(WorkspacesApp, {});
+			case "apps": return /* @__PURE__ */ jsx(AppsLibrary, {});
+			case "developer": return /* @__PURE__ */ jsx(DeveloperApp, {});
+			default: return /* @__PURE__ */ jsxs("div", {
+				className: "grid h-full place-items-center text-sm text-muted",
+				children: ["Unknown application ", APP_BY_ID[appId]?.name || appId]
+			});
+		}
+	})();
+	return /* @__PURE__ */ jsx(AppErrorBoundary, {
+		appId,
+		windowId,
+		children: /* @__PURE__ */ jsx(Suspense, {
+			fallback: /* @__PURE__ */ jsx(LoadingApp, { appId }),
+			children: inner
+		})
+	}, `${appId}:${windowId}`);
+}
+// src/os/Window.tsx
+var NO_MATES = [];
+function WindowFrame({ win }) {
+	const reduce = useOs((s) => s.settings.reduceMotion);
+	const focused = useOs((s) => s.focusedId === win.id);
+	const snapOn = useOs((s) => s.settings.snapWindows);
+	const windows = useOs((s) => s.windows);
+	const groupMates = win.groupId ? windows.filter((w) => w.groupId === win.groupId && !w.minimized) : NO_MATES;
+	const focusedId = useOs((s) => s.focusedId);
+	const def = APP_BY_ID[win.appId];
+	const minW = def?.minSize.w ?? 280;
+	const minH = def?.minSize.h ?? 200;
+	const drag = useRef(null);
+	const resize = useRef(null);
+	const onDrag = useCallback((e) => {
+		if (e.button !== 0) return;
+		if (e.target.closest("button, input, textarea, a, [data-no-drag]")) return;
+		useOs.getState().focus(win.id);
+		if (win.snapped) useOs.getState().restoreFromSnap(win.id);
+		e.currentTarget.setPointerCapture(e.pointerId);
+		drag.current = {
+			dx: e.clientX - win.x,
+			dy: e.clientY - win.y,
+			sx: win.x,
+			sy: win.y
+		};
+	}, [
+		win.id,
+		win.x,
+		win.y,
+		win.snapped
+	]);
+	const onResizeStart = useCallback((e) => {
+		e.stopPropagation();
+		const edge = e.currentTarget.dataset.edge ?? "";
+		useOs.getState().focus(win.id);
+		resize.current = {
+			edge,
+			sx: e.clientX,
+			sy: e.clientY,
+			bx: win.x,
+			by: win.y,
+			bw: win.w,
+			bh: win.h
+		};
+	}, [
+		win.id,
+		win.x,
+		win.y,
+		win.w,
+		win.h
+	]);
+	useEffect(() => {
+		const move = (e) => {
+			if (drag.current) {
+				const x = e.clientX - drag.current.dx;
+				const y = Math.max(36, e.clientY - drag.current.dy);
+				useOs.getState().move(win.id, x, y);
+				if (snapOn) useOs.getState().setSnap(snapFromPoint(e.clientX, e.clientY));
+			} else if (resize.current) {
+				const r = resize.current;
+				let x = r.bx;
+				let y = r.by;
+				let w = r.bw;
+				let h = r.bh;
+				const dx = e.clientX - r.sx;
+				const dy = e.clientY - r.sy;
+				if (r.edge.includes("e")) w = Math.max(minW, r.bw + dx);
+				if (r.edge.includes("s")) h = Math.max(minH, r.bh + dy);
+				if (r.edge.includes("w")) {
+					w = Math.max(minW, r.bw - dx);
+					x = r.bx + r.bw - w;
+				}
+				if (r.edge.includes("n")) {
+					h = Math.max(minH, r.bh - dy);
+					y = r.by + r.bh - h;
+				}
+				useOs.getState().resize(win.id, x, y, w, h);
+			}
+		};
+		const up = (e) => {
+			if (drag.current) {
+				const snap = snapOn ? snapFromPoint(e.clientX, e.clientY) : null;
+				if (snap) useOs.getState().applySnap(win.id, snap);
+				else useOs.getState().setSnap(null);
+			}
+			drag.current = null;
+			resize.current = null;
+		};
+		window.addEventListener("pointermove", move);
+		window.addEventListener("pointerup", up);
+		return () => {
+			window.removeEventListener("pointermove", move);
+			window.removeEventListener("pointerup", up);
+		};
+	}, [
+		win.id,
+		minW,
+		minH,
+		snapOn
+	]);
+	if (win.minimized) return null;
+	if (win.groupId && groupMates.length > 1 && focusedId && groupMates.some((g) => g.id === focusedId) && focusedId !== win.id) return null;
+	const style = win.maximized ? {
+		left: 0,
+		top: 36,
+		width: "100%",
+		height: "calc(100% - 108px)"
+	} : {
+		left: win.x,
+		top: win.y,
+		width: win.w,
+		height: win.h
+	};
+	return /* @__PURE__ */ jsxs("section", {
+		role: "dialog",
+		"aria-label": win.title,
+		"aria-modal": "false",
+		className: `os-window glass-strong absolute flex flex-col overflow-hidden ${reduce ? "" : "os-window-enter"} ${focused ? "ring-1 ring-line-strong" : "opacity-95"}`,
+		style: {
+			...style,
+			zIndex: win.z
+		},
+		onPointerDown: () => useOs.getState().focus(win.id),
+		children: [
+			/* @__PURE__ */ jsxs("header", {
+				className: "flex h-11 shrink-0 cursor-grab items-center justify-between border-b border-line px-3 active:cursor-grabbing",
+				onPointerDown: onDrag,
+				onDoubleClick: () => useOs.getState().toggleMax(win.id),
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex items-center gap-2",
+						"data-no-drag": true,
+						children: [
+							/* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "traffic traffic-close",
+								"aria-label": "Close",
+								onClick: () => useOs.getState().close(win.id)
+							}),
+							/* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "traffic traffic-min",
+								"aria-label": "Minimize",
+								onClick: () => useOs.getState().minimize(win.id)
+							}),
+							/* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "traffic traffic-max",
+								"aria-label": "Maximize",
+								onClick: () => useOs.getState().toggleMax(win.id)
+							})
+						]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex min-w-0 items-center gap-2",
+						children: [/* @__PURE__ */ jsx(AppGlyph, {
+							id: win.appId,
+							icon: def?.icon,
+							size: 12
+						}), /* @__PURE__ */ jsx("span", {
+							className: "truncate text-sm font-medium",
+							children: win.title
+						})]
+					}),
+					/* @__PURE__ */ jsx("span", { className: "w-14" })
+				]
+			}),
+			groupMates.length > 1 ? /* @__PURE__ */ jsxs("div", {
+				className: "flex gap-1 overflow-x-auto border-b border-line px-2 py-1",
+				"data-no-drag": true,
+				children: [groupMates.map((g) => /* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: `rounded-lg px-2 py-0.5 text-[11px] ${g.id === win.id ? "bg-surface-2" : "text-muted hover:bg-surface-1"}`,
+					onClick: () => useOs.getState().focus(g.id),
+					children: g.title
+				}, g.id)), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "ml-auto text-[11px] text-muted",
+					onClick: () => useOs.getState().ungroup(win.id),
+					children: "Ungroup"
+				})]
+			}) : null,
+			/* @__PURE__ */ jsx("div", {
+				className: "min-h-0 flex-1 overflow-hidden bg-scrim",
+				children: /* @__PURE__ */ jsx(AppHost, {
+					appId: win.appId,
+					windowId: win.id,
+					payload: win.payload
+				})
+			}),
+			!win.maximized && /* @__PURE__ */ jsxs(Fragment, { children: [
+				/* @__PURE__ */ jsx("span", {
+					"data-edge": "n",
+					className: "absolute top-0 right-0 left-0 h-1 cursor-n-resize",
+					onPointerDown: onResizeStart
+				}),
+				/* @__PURE__ */ jsx("span", {
+					"data-edge": "s",
+					className: "absolute right-0 bottom-0 left-0 h-1.5 cursor-s-resize",
+					onPointerDown: onResizeStart
+				}),
+				/* @__PURE__ */ jsx("span", {
+					"data-edge": "w",
+					className: "absolute top-0 bottom-0 left-0 w-1.5 cursor-w-resize",
+					onPointerDown: onResizeStart
+				}),
+				/* @__PURE__ */ jsx("span", {
+					"data-edge": "e",
+					className: "absolute top-0 right-0 bottom-0 w-1.5 cursor-e-resize",
+					onPointerDown: onResizeStart
+				}),
+				/* @__PURE__ */ jsx("span", {
+					"data-edge": "se",
+					className: "absolute right-0 bottom-0 size-3 cursor-se-resize",
+					onPointerDown: onResizeStart
+				})
+			] })
+		]
+	});
+}
+// src/os/MenuBar.tsx
+function MenuBar({ now, unread, onStart, onNotifications, onPalette, onMission }) {
+	const windows = useOs((s) => s.windows);
+	const focusedId = useOs((s) => s.focusedId);
+	const startOpen = useOs((s) => s.startOpen);
+	const online = useOs((s) => s.online);
+	const syncPending = useOs((s) => s.syncPending);
+	const settings = useOs((s) => s.settings);
+	const focused = windows.find((w) => w.id === focusedId) ?? null;
+	const app = focused ? APP_BY_ID[focused.appId] : null;
+	const [openMenu, setOpenMenu] = useState(null);
+	const barRef = useRef(null);
+	const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+	useEffect(() => {
+		if (!openMenu) return;
+		const onDown = (e) => {
+			if (barRef.current?.contains(e.target)) return;
+			setOpenMenu(null);
+		};
+		const onKey = (e) => {
+			if (e.key === "Escape") setOpenMenu(null);
+		};
+		window.addEventListener("pointerdown", onDown);
+		window.addEventListener("keydown", onKey);
+		return () => {
+			window.removeEventListener("pointerdown", onDown);
+			window.removeEventListener("keydown", onKey);
+		};
+	}, [openMenu]);
+	const s = () => useOs.getState();
+	const menus = [
+		{
+			id: "File",
+			items: [
+				{
+					label: app ? `New ${app.name} window` : "Open Files",
+					shortcut: formatShortcut("Mod+Shift+E", isMac),
+					action: () => s().openApp(app?.id ?? "files", void 0, true)
+				},
+				{
+					label: "Open Terminal",
+					shortcut: formatShortcut("Mod+`", isMac),
+					action: () => s().openApp("terminal")
+				},
+				{
+					divider: true,
+					label: ""
+				},
+				{
+					label: "Close window",
+					shortcut: formatShortcut("Mod+W", isMac),
+					action: () => s().closeFocused(),
+					danger: true
+				}
+			]
+		},
+		{
+			id: "Edit",
+			items: [{
+				label: "Search everythingâ€¦",
+				shortcut: formatShortcut("Mod+K", isMac),
+				action: onPalette
+			}, {
+				label: focused ? `Copy path` : "Copy workspace",
+				action: async () => {
+					await navigator.clipboard?.writeText(focused?.payload?.path ?? s().cwd);
+				}
+			}]
+		},
+		{
+			id: "View",
+			items: [
+				{
+					label: "Mission Control",
+					shortcut: formatShortcut("Mod+Up", isMac),
+					action: onMission
+				},
+				{
+					label: "Snap left",
+					shortcut: formatShortcut("Mod+Left", isMac),
+					action: () => s().tile("left")
+				},
+				{
+					label: "Snap right",
+					shortcut: formatShortcut("Mod+Right", isMac),
+					action: () => s().tile("right")
+				},
+				{
+					label: "Tile all windows",
+					shortcut: formatShortcut("Mod+Alt+T", isMac),
+					action: () => s().tile("quad")
+				},
+				{
+					divider: true,
+					label: ""
+				},
+				{
+					label: settings.showWidgets ? "Hide desktop widgets" : "Show desktop widgets",
+					action: () => {
+						patchSettings({ showWidgets: !s().settings.showWidgets });
+					}
+				},
+				{
+					label: "Appearanceâ€¦",
+					action: () => s().openApp("settings")
+				}
+			]
+		},
+		{
+			id: "Window",
+			items: [
+				{
+					label: "Minimize",
+					shortcut: formatShortcut("Mod+M", isMac),
+					action: () => focused && s().minimize(focused.id)
+				},
+				{
+					label: "Zoom",
+					action: () => focused && s().toggleMax(focused.id)
+				},
+				{
+					label: "Cycle windows",
+					shortcut: formatShortcut("Mod+Tab", isMac),
+					action: () => s().cycle()
+				},
+				{
+					divider: true,
+					label: ""
+				},
+				{
+					label: "Close all windows",
+					action: () => s().closeAll(),
+					danger: true
+				}
+			]
+		},
+		{
+			id: "Help",
+			items: [{
+				label: "Help & shortcuts",
+				action: () => s().openApp("help")
+			}, {
+				label: "What's new in 6.0",
+				action: () => s().openApp("help", { noteId: "whats-new" })
+			}]
+		}
+	];
+	const time = formatClock(now, settings.clockFormat);
+	const date = now.toLocaleDateString([], {
+		weekday: "short",
+		day: "numeric",
+		month: "short"
+	});
+	return /* @__PURE__ */ jsxs("header", {
+		ref: barRef,
+		className: "glass-strong relative z-50 flex h-9 shrink-0 items-center justify-between border-x-0 border-t-0 px-2 text-xs",
+		role: "menubar",
+		"aria-label": "System menu bar",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "flex min-w-0 items-center gap-1",
+			children: [
+				/* @__PURE__ */ jsxs("button", {
+					type: "button",
+					"aria-expanded": startOpen,
+					"aria-haspopup": "dialog",
+					onClick: onStart,
+					className: "flex items-center gap-1.5 rounded-lg px-1.5 py-1 font-display text-[13px] font-semibold hover:bg-surface-2",
+					children: [/* @__PURE__ */ jsx(TrosmosMark, { size: 15 }), /* @__PURE__ */ jsx("span", {
+						className: "hidden sm:inline",
+						children: "Trosmos"
+					})]
+				}),
+				app ? /* @__PURE__ */ jsxs("span", {
+					className: "hidden min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-muted md:flex",
+					children: [/* @__PURE__ */ jsx(AppGlyph, {
+						id: focused.appId,
+						icon: app.icon,
+						size: 10
+					}), /* @__PURE__ */ jsx("span", {
+						className: "max-w-36 truncate",
+						children: app.name
+					})]
+				}) : /* @__PURE__ */ jsx("span", {
+					className: "hidden px-1.5 text-faint sm:inline",
+					children: "Desktop"
+				}),
+				/* @__PURE__ */ jsx("nav", {
+					className: "hidden items-center md:flex",
+					"aria-label": "Application menus",
+					children: menus.map((menu) => /* @__PURE__ */ jsxs("div", {
+						className: "relative",
+						children: [/* @__PURE__ */ jsx("button", {
+							type: "button",
+							"aria-haspopup": "menu",
+							"aria-expanded": openMenu === menu.id,
+							onClick: () => setOpenMenu(openMenu === menu.id ? null : menu.id),
+							onPointerEnter: () => openMenu && setOpenMenu(menu.id),
+							className: `rounded-md px-2 py-1 hover:bg-surface-2 ${openMenu === menu.id ? "bg-surface-2" : "text-muted"}`,
+							children: menu.id
+						}), openMenu === menu.id ? /* @__PURE__ */ jsx("ul", {
+							role: "menu",
+							className: "glass-strong animate-rise absolute left-0 top-7 z-[95] min-w-56 rounded-xl py-1 text-[13px] shadow-xl",
+							children: menu.items.map((item, i) => item.divider ? /* @__PURE__ */ jsx("li", {
+								role: "separator",
+								className: "my-1 h-px bg-[var(--border)]"
+							}, `d${i}`) : /* @__PURE__ */ jsx("li", {
+								role: "none",
+								children: /* @__PURE__ */ jsxs("button", {
+									role: "menuitem",
+									type: "button",
+									className: `flex w-full items-center justify-between gap-6 px-3 py-1.5 text-left hover:bg-surface-2 ${item.danger ? "text-danger" : ""}`,
+									onClick: () => {
+										setOpenMenu(null);
+										item.action?.();
+									},
+									children: [/* @__PURE__ */ jsx("span", { children: item.label }), item.shortcut ? /* @__PURE__ */ jsx("kbd", {
+										className: "text-[10px] text-faint",
+										children: item.shortcut
+									}) : null]
+								})
+							}, item.label))
+						}) : null]
+					}, menu.id))
+				})
+			]
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "flex shrink-0 items-center gap-0.5",
+			children: [
+				/* @__PURE__ */ jsxs("span", {
+					className: "mr-1 hidden items-center gap-1 text-faint xl:flex",
+					title: online ? "Connected" : "Offline â€” changes queue locally",
+					children: [online ? /* @__PURE__ */ jsx(Wifi, {
+						size: 12,
+						"aria-label": "Online"
+					}) : /* @__PURE__ */ jsx(WifiOff, {
+						size: 12,
+						className: "text-warning",
+						"aria-label": "Offline"
+					}), !online && syncPending > 0 ? /* @__PURE__ */ jsxs("span", {
+						className: "text-warning",
+						children: [syncPending, " queued"]
+					}) : unread ? /* @__PURE__ */ jsxs("span", {
+						className: "text-muted",
+						children: [unread, " new"]
+					}) : /* @__PURE__ */ jsx("span", { children: "Synced" })]
+				}),
+				/* @__PURE__ */ jsx(IconButton, {
+					label: "Search and commands",
+					onClick: onPalette,
+					children: /* @__PURE__ */ jsx(Search, { size: 14 })
+				}),
+				/* @__PURE__ */ jsx(IconButton, {
+					label: `Notifications${unread ? `, ${unread} unread` : ""}`,
+					onClick: onNotifications,
+					badge: unread,
+					children: /* @__PURE__ */ jsx(Bell, { size: 14 })
+				}),
+				/* @__PURE__ */ jsx(IconButton, {
+					label: "Mission Control",
+					onClick: onMission,
+					children: /* @__PURE__ */ jsx(Layers, { size: 14 })
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "mx-1 hidden items-center gap-1.5 rounded-lg px-1.5 py-0.5 tabular-nums sm:flex",
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "text-faint",
+						children: date
+					}), /* @__PURE__ */ jsx("span", { children: time })]
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "ml-0.5 hidden scale-90 sm:block",
+					children: /* @__PURE__ */ jsx(UserButton, {})
+				})
+			]
+		})]
+	});
+}
+function IconButton({ label, onClick, badge, children }) {
+	return /* @__PURE__ */ jsxs("button", {
+		type: "button",
+		"aria-label": label,
+		title: label,
+		onClick,
+		className: "relative grid size-7 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg",
+		children: [children, badge ? /* @__PURE__ */ jsx("span", {
+			className: "absolute -right-0.5 -top-0.5 grid min-w-3.5 place-items-center rounded-full bg-[var(--danger-base)] px-1 text-[9px] font-semibold leading-3.5 text-white",
+			children: badge > 9 ? "9+" : badge
+		}) : null]
+	});
+}
+// src/os/Dock.tsx
+/**
+* The dock. Shows pinned apps plus any running app, with running indicators and
+* a real context menu (open / new window / pin / close). Position follows the
+* `dockPosition` setting: a floating bar at the bottom or a rail on the left.
+*/
+function Dock() {
+	const windows = useOs((s) => s.windows);
+	const dockApps = useOs((s) => s.dockApps);
+	const settings = useOs((s) => s.settings);
+	const startOpen = useOs((s) => s.startOpen);
+	const position = settings.dockPosition;
+	const running = Array.from(new Set(windows.map((w) => w.appId)));
+	const ids = Array.from(/* @__PURE__ */ new Set([...dockApps, ...running])).filter((id) => APP_BY_ID[id]);
+	const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+	const openContext = (appId, x, y) => {
+		const s = useOs.getState();
+		const pinned = s.dockApps.includes(appId);
+		s.setContext({
+			x,
+			y,
+			items: [
+				{
+					label: "Open",
+					action: "open"
+				},
+				{
+					label: "New window",
+					action: "new"
+				},
+				{
+					label: "Show all windows",
+					action: "show"
+				},
+				{
+					label: pinned ? "Remove from dock" : "Keep in dock",
+					action: "pin"
+				},
+				{
+					label: "Close all windows",
+					action: "close",
+					danger: true
+				}
+			],
+			onAction: (action) => {
+				const live = useOs.getState();
+				if (action === "open") live.openApp(appId);
+				if (action === "new") live.openApp(appId, void 0, true);
+				if (action === "show") {
+					const wins = live.windows.filter((w) => w.appId === appId);
+					if (wins.length) live.focus(wins[wins.length - 1].id);
+					else live.openApp(appId);
+				}
+				if (action === "pin") live.setDock(pinned ? live.dockApps.filter((id) => id !== appId) : [...live.dockApps, appId]);
+				if (action === "close") live.windows.filter((w) => w.appId === appId).forEach((w) => live.close(w.id));
+			}
+		});
+	};
+	return /* @__PURE__ */ jsxs("nav", {
+		"aria-label": "Dock",
+		className: `glass-strong absolute z-[60] hidden items-end gap-1 rounded-2xl px-2 py-1.5 shadow-xl md:flex ${position === "left" ? "left-2 top-1/2 -translate-y-1/2 flex-col" : "bottom-2.5 left-1/2 -translate-x-1/2"} ${settings.compactDock ? "scale-90" : ""}`,
+		style: { transformOrigin: position === "left" ? "left center" : "bottom center" },
+		children: [
+			/* @__PURE__ */ jsx("button", {
+				type: "button",
+				"aria-label": "Open app launcher",
+				"aria-expanded": startOpen,
+				className: "dock-icon grid size-11 place-items-center rounded-xl bg-surface-2 hover:bg-surface-3",
+				onClick: (e) => {
+					e.stopPropagation();
+					useOs.getState().setStart(!startOpen);
+				},
+				title: `Launcher (${formatShortcut("Mod+Space", isMac)})`,
+				children: /* @__PURE__ */ jsx(TrosmosMark, { size: 19 })
+			}),
+			/* @__PURE__ */ jsx("span", {
+				className: "mx-0.5 h-8 w-px self-center bg-[var(--border)]",
+				"aria-hidden": true
+			}),
+			ids.map((id) => {
+				const def = APP_BY_ID[id];
+				const open = windows.some((w) => w.appId === id && !w.minimized);
+				const min = windows.some((w) => w.appId === id && w.minimized);
+				const count = windows.filter((w) => w.appId === id).length;
+				const pinned = dockApps.includes(id);
+				return /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					"aria-label": `${def.name}${open ? " (running)" : ""}`,
+					title: `${def.name}${count > 1 ? ` · ${count} windows` : ""}`,
+					className: `dock-icon relative grid size-11 place-items-center rounded-xl hover:bg-surface-2 ${settings.dockMagnify ? "dock-magnify" : ""} ${open ? "" : "opacity-85"}`,
+					onClick: () => useOs.getState().openApp(id),
+					onContextMenu: (e) => {
+						e.preventDefault();
+						openContext(id, e.clientX, e.clientY);
+					},
+					children: [
+						/* @__PURE__ */ jsx(AppGlyph, {
+							id,
+							icon: def.icon,
+							size: 18
+						}),
+						/* @__PURE__ */ jsx("span", {
+							"aria-hidden": true,
+							className: `absolute -bottom-1.5 h-1 w-1 rounded-full ${open ? "bg-fg" : min ? "bg-fg/40" : pinned ? "bg-transparent" : "bg-transparent"}`
+						}),
+						count > 1 ? /* @__PURE__ */ jsx("span", {
+							className: "absolute -right-0.5 -top-0.5 rounded-full bg-[var(--accent)] px-1 text-[9px] font-semibold leading-3 text-[var(--accent-fg)]",
+							children: count
+						}) : null
+					]
+				}, id);
+			}),
+			/* @__PURE__ */ jsx("span", {
+				className: "mx-0.5 h-8 w-px self-center bg-[var(--border)]",
+				"aria-hidden": true
+			}),
+			/* @__PURE__ */ jsx("button", {
+				type: "button",
+				"aria-label": "Empty Trash",
+				title: "Trash — opens Files",
+				className: "dock-icon grid size-11 place-items-center rounded-xl text-muted opacity-80 hover:bg-surface-2 hover:opacity-100",
+				onClick: () => useOs.getState().openApp("files", { path: "/Trash" }),
+				children: /* @__PURE__ */ jsx(TrashGlyph, {})
+			})
+		]
+	});
+}
+function TrashGlyph() {
+	return /* @__PURE__ */ jsxs("svg", {
+		width: "20",
+		height: "20",
+		viewBox: "0 0 24 24",
+		fill: "none",
+		stroke: "currentColor",
+		strokeWidth: "1.6",
+		"aria-hidden": true,
+		children: [/* @__PURE__ */ jsx("path", {
+			d: "M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13",
+			strokeLinecap: "round",
+			strokeLinejoin: "round"
+		}), /* @__PURE__ */ jsx("path", {
+			d: "M10 11v6M14 11v6",
+			strokeLinecap: "round"
+		})]
+	});
+}
+// src/os/StartMenu.tsx
+var CATEGORIES = [
+	"All",
+	"Productivity",
+	"Developer",
+	"System",
+	"Utilities",
+	"Media",
+	"Internet"
+];
+function StartMenu() {
+	const startOpen = useOs((s) => s.startOpen);
+	const user = useCurrentUser();
+	const [q, setQ] = useState("");
+	const [cat, setCat] = useState("All");
+	const inputRef = useRef(null);
+	useEffect(() => {
+		if (!startOpen) return;
+		setQ("");
+		const id = window.setTimeout(() => inputRef.current?.focus(), 30);
+		return () => window.clearTimeout(id);
+	}, [startOpen]);
+	const apps = useMemo(() => {
+		const base = q.trim() ? searchApps(q) : APP_CATALOG;
+		return cat === "All" ? base : base.filter((a) => a.category === cat);
+	}, [q, cat]);
+	if (!startOpen) return null;
+	return /* @__PURE__ */ jsx("div", {
+		className: "absolute inset-x-0 bottom-0 top-9 z-[70] flex items-end justify-center bg-[var(--scrim)] px-3 pb-3 backdrop-blur-sm sm:pb-20",
+		onClick: () => useOs.getState().setStart(false),
+		children: /* @__PURE__ */ jsxs("section", {
+			"aria-label": "Application launcher",
+			role: "dialog",
+			"aria-modal": "false",
+			className: "glass-strong animate-rise flex max-h-[min(78vh,620px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl shadow-2xl",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex items-center gap-2 border-b border-line px-4 py-3",
+					children: [
+						/* @__PURE__ */ jsx(Search, {
+							size: 15,
+							className: "text-faint"
+						}),
+						/* @__PURE__ */ jsx("input", {
+							ref: inputRef,
+							value: q,
+							onChange: (e) => setQ(e.target.value),
+							onKeyDown: (e) => {
+								if (e.key === "Escape") useOs.getState().setStart(false);
+								if (e.key === "Enter" && apps[0]) {
+									useOs.getState().openApp(apps[0].id);
+									useOs.getState().setStart(false);
+								}
+							},
+							placeholder: "Search apps…",
+							"aria-label": "Search applications",
+							className: "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint"
+						}),
+						/* @__PURE__ */ jsx("kbd", {
+							className: "hidden rounded border border-line px-1.5 py-0.5 text-[10px] text-faint sm:block",
+							children: "Esc"
+						})
+					]
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "flex flex-wrap gap-1 border-b border-line px-3 py-2",
+					children: CATEGORIES.map((c) => /* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: () => setCat(c),
+						className: `rounded-full px-2.5 py-1 text-[11px] transition-colors ${cat === c ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "bg-surface-1 text-muted hover:bg-surface-2"}`,
+						children: c
+					}, c))
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "min-h-0 flex-1 overflow-auto p-3",
+					children: apps.length ? /* @__PURE__ */ jsx("div", {
+						className: "grid grid-cols-2 gap-1.5 sm:grid-cols-3",
+						children: apps.map((a) => /* @__PURE__ */ jsxs("button", {
+							type: "button",
+							onClick: () => useOs.getState().openApp(a.id),
+							className: "group flex items-center gap-2.5 rounded-2xl p-2 text-left transition-colors hover:bg-surface-2",
+							children: [/* @__PURE__ */ jsx(AppGlyph, {
+								id: a.id,
+								icon: a.icon,
+								size: 17
+							}), /* @__PURE__ */ jsxs("span", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ jsx("span", {
+									className: "block truncate text-sm",
+									children: a.name
+								}), /* @__PURE__ */ jsx("span", {
+									className: "block truncate text-[11px] text-faint",
+									children: a.category
+								})]
+							})]
+						}, a.id))
+					}) : /* @__PURE__ */ jsxs("p", {
+						className: "p-6 text-center text-sm text-muted",
+						children: [
+							"Nothing matches “",
+							q,
+							"”. Try the command palette with ",
+							"",
+							/* @__PURE__ */ jsx("kbd", {
+								className: "rounded border border-line px-1",
+								children: "Ctrl"
+							}),
+							" + ",
+							/* @__PURE__ */ jsx("kbd", {
+								className: "rounded border border-line px-1",
+								children: "K"
+							}),
+							"."
+						]
+					})
+				}),
+				/* @__PURE__ */ jsxs("footer", {
+					className: "flex items-center justify-between gap-2 border-t border-line bg-surface-1 px-3 py-2",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "flex min-w-0 items-center gap-2",
+						children: [/* @__PURE__ */ jsx(TrosmosMark, { size: 16 }), /* @__PURE__ */ jsxs("span", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "block truncate text-xs",
+								children: user?.displayName || "Trosmos operator"
+							}), /* @__PURE__ */ jsx("span", {
+								className: "block truncate text-[10px] text-faint",
+								children: user?.primaryEmail || "Local session"
+							})]
+						})]
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "flex items-center gap-1",
+						children: [
+							/* @__PURE__ */ jsx(FooterBtn, {
+								label: "Ask Trosmos AI",
+								onClick: () => useOs.getState().openApp("ai"),
+								children: /* @__PURE__ */ jsx(Sparkles, { size: 13 })
+							}),
+							/* @__PURE__ */ jsx(FooterBtn, {
+								label: "Settings",
+								onClick: () => useOs.getState().openApp("settings"),
+								children: /* @__PURE__ */ jsx(Settings2, { size: 13 })
+							}),
+							/* @__PURE__ */ jsx(FooterBtn, {
+								label: "Keyboard shortcuts",
+								onClick: () => useOs.getState().openApp("help"),
+								children: /* @__PURE__ */ jsx(Keyboard, { size: 13 })
+							}),
+							/* @__PURE__ */ jsx(FooterBtn, {
+								label: "Lock session",
+								onClick: () => useOs.getState().setLocked(true),
+								children: /* @__PURE__ */ jsx(LockKeyhole, { size: 13 })
+							}),
+							/* @__PURE__ */ jsx(FooterBtn, {
+								label: "Sign out",
+								onClick: () => {
+									signOut("/");
+								},
+								children: /* @__PURE__ */ jsx(LogOut, { size: 13 })
+							})
+						]
+					})]
+				})
+			]
+		})
+	});
+}
+function FooterBtn({ label, onClick, children }) {
+	return /* @__PURE__ */ jsx("button", {
+		type: "button",
+		title: label,
+		"aria-label": label,
+		onClick,
+		className: "grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg",
+		children
+	});
+}
+// src/os/Widgets.tsx
+var STORAGE_KEY = "trosmos.widgets.v2";
+var DEFAULTS = {
+	clock: true,
+	agenda: true,
+	tasks: true,
+	note: false,
+	system: false
+};
+function readState() {
+	if (typeof window === "undefined") return DEFAULTS;
+	try {
+		const raw = window.localStorage.getItem(STORAGE_KEY);
+		return raw ? {
+			...DEFAULTS,
+			...JSON.parse(raw)
+		} : DEFAULTS;
+	} catch {
+		return DEFAULTS;
+	}
+}
+function writeState(state) {
+	try {
+		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+	} catch {}
+}
+function WidgetLayer({ now }) {
+	const settings = useOs((s) => s.settings);
+	const [open, setOpen] = useState(DEFAULTS);
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => {
+		setOpen(readState());
+		setMounted(true);
+	}, []);
+	const toggle = useCallback((id) => {
+		setOpen((prev) => {
+			const next = {
+				...prev,
+				[id]: !prev[id]
+			};
+			writeState(next);
+			return next;
+		});
+	}, []);
+	if (!settings.showWidgets || !mounted) return null;
+	const visible = [
+		{
+			id: "clock",
+			on: settings.widgetClock
+		},
+		{
+			id: "agenda",
+			on: settings.widgetAgenda
+		},
+		{
+			id: "tasks",
+			on: settings.widgetTasks
+		},
+		{
+			id: "note",
+			on: settings.widgetNotes
+		},
+		{
+			id: "system",
+			on: settings.widgetSystem
+		}
+	].filter((w) => w.on);
+	if (!visible.length) return null;
+	return /* @__PURE__ */ jsx("aside", {
+		"aria-label": "Desktop widgets",
+		className: "pointer-events-none absolute bottom-24 right-3 top-12 z-[4] hidden w-[286px] flex-col gap-2 overflow-y-auto pb-2 lg:flex",
+		children: visible.map(({ id }) => /* @__PURE__ */ jsxs(WidgetCard, {
+			id,
+			collapsed: !open[id],
+			onToggle: () => toggle(id),
+			children: [
+				id === "clock" ? /* @__PURE__ */ jsx(ClockWidget, { now }) : null,
+				id === "agenda" ? /* @__PURE__ */ jsx(AgendaWidget, { now }) : null,
+				id === "tasks" ? /* @__PURE__ */ jsx(TasksWidget, {}) : null,
+				id === "note" ? /* @__PURE__ */ jsx(NoteWidget, {}) : null,
+				id === "system" ? /* @__PURE__ */ jsx(SystemWidget, {}) : null
+			]
+		}, id))
+	});
+}
+var TITLES = {
+	clock: "Clock",
+	agenda: "Today",
+	tasks: "Tasks",
+	note: "Quick note",
+	system: "System"
+};
+function WidgetCard({ id, collapsed, onToggle, children }) {
+	return /* @__PURE__ */ jsxs("section", {
+		className: "pointer-events-auto shrink-0 overflow-hidden rounded-2xl border border-line bg-[var(--glass-bg)] shadow-lg backdrop-blur-xl",
+		children: [/* @__PURE__ */ jsxs("header", {
+			className: "flex items-center gap-1 px-3 py-1.5",
+			children: [/* @__PURE__ */ jsx("h2", {
+				className: "flex-1 text-[10px] font-medium uppercase tracking-[0.16em] text-faint",
+				children: TITLES[id]
+			}), /* @__PURE__ */ jsx("button", {
+				type: "button",
+				"aria-label": collapsed ? `Expand ${TITLES[id]}` : `Collapse ${TITLES[id]}`,
+				"aria-expanded": !collapsed,
+				onClick: onToggle,
+				className: "rounded p-0.5 text-faint hover:bg-surface-2 hover:text-fg",
+				children: /* @__PURE__ */ jsx(ChevronDown, {
+					size: 13,
+					className: collapsed ? "-rotate-90 transition-transform" : "transition-transform"
+				})
+			})]
+		}), collapsed ? null : /* @__PURE__ */ jsx("div", {
+			className: "px-3 pb-3",
+			children
+		})]
+	});
+}
+function ClockWidget({ now }) {
+	const clockFormat = useOs((s) => s.settings.clockFormat);
+	const time = formatClock(now, clockFormat);
+	const date = formatLongDate(now);
+	return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
+		className: "font-display text-3xl font-semibold leading-none tabular-nums",
+		children: time
+	}), /* @__PURE__ */ jsx("div", {
+		className: "mt-1 text-xs text-muted",
+		children: date
+	})] });
+}
+function AgendaWidget({ now }) {
+	const [events, setEvents] = useState(null);
+	const bucket = Math.floor(now.getTime() / 36e5);
+	useEffect(() => {
+		let alive = true;
+		const dayStart = /* @__PURE__ */ new Date();
+		dayStart.setHours(0, 0, 0, 0);
+		const dayEnd = new Date(dayStart.getTime() + 1728e5);
+		listEventsExpandedFn({ data: {
+			from: dayStart.toISOString(),
+			to: dayEnd.toISOString()
+		} }).then((rows) => alive && setEvents(decode(rows, []))).catch(() => alive && setEvents([]));
+		return () => {
+			alive = false;
+		};
+	}, [bucket]);
+	if (events === null) return /* @__PURE__ */ jsx("p", {
+		className: "text-xs text-faint",
+		children: "Loading agenda…"
+	});
+	const upcoming = events.filter((e) => new Date(e.ends_at || e.starts_at).getTime() >= now.getTime()).slice(0, 3);
+	if (!upcoming.length) return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("p", {
+		className: "text-sm",
+		children: "Nothing left today."
+	}), /* @__PURE__ */ jsx("button", {
+		type: "button",
+		className: "mt-1.5 text-xs text-accent-text hover:underline",
+		onClick: () => useOs.getState().openApp("calendar"),
+		children: "Open calendar"
+	})] });
+	return /* @__PURE__ */ jsx("ul", {
+		className: "space-y-1.5",
+		children: upcoming.map((e) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs("button", {
+			type: "button",
+			className: "flex w-full gap-2 rounded-lg px-1 py-0.5 text-left text-xs hover:bg-surface-1",
+			onClick: () => useOs.getState().openApp("calendar", { eventId: e.id }),
+			children: [/* @__PURE__ */ jsx("span", {
+				className: "w-11 shrink-0 tabular-nums text-muted",
+				children: new Date(e.starts_at).toLocaleTimeString([], {
+					hour: "2-digit",
+					minute: "2-digit"
+				})
+			}), /* @__PURE__ */ jsx("span", {
+				className: "min-w-0 flex-1 truncate",
+				children: e.title
+			})]
+		}) }, e.id))
+	});
+}
+function TasksWidget() {
+	const workspaceId = useOs((s) => s.workspaceId);
+	const [todos, setTodos] = useState(null);
+	const load = useCallback(() => {
+		listTodosFn({ data: { workspaceId } }).then((rows) => setTodos(decode(rows, []))).catch(() => setTodos([]));
+	}, [workspaceId]);
+	useEffect(load, [load]);
+	if (todos === null) return /* @__PURE__ */ jsx("p", {
+		className: "text-xs text-faint",
+		children: "Loading tasks…"
+	});
+	const open = todos.filter((t) => t.status !== "done").slice(0, 4);
+	if (!open.length) return /* @__PURE__ */ jsx("button", {
+		type: "button",
+		className: "text-xs text-accent-text hover:underline",
+		onClick: () => useOs.getState().openApp("tasks"),
+		children: "No open tasks — add one"
+	});
+	return /* @__PURE__ */ jsx("ul", {
+		className: "space-y-1",
+		children: open.map((t) => /* @__PURE__ */ jsxs("li", {
+			className: "flex items-start gap-2",
+			children: [/* @__PURE__ */ jsx("button", {
+				type: "button",
+				"aria-label": `Complete ${t.title}`,
+				className: "mt-0.5 grid size-4 shrink-0 place-items-center rounded border border-line-strong text-transparent transition-colors hover:border-[var(--success)] hover:text-success",
+				onClick: async () => {
+					await updateTodoFn({ data: {
+						id: t.id,
+						status: "done"
+					} });
+					load();
+				},
+				children: /* @__PURE__ */ jsx(Check, { size: 10 })
+			}), /* @__PURE__ */ jsxs("button", {
+				type: "button",
+				className: "min-w-0 flex-1 text-left text-xs leading-snug hover:text-accent-text",
+				onClick: () => useOs.getState().openApp("tasks", { taskId: t.id }),
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "block truncate",
+					children: t.title
+				}), t.due_at ? /* @__PURE__ */ jsx("span", {
+					className: "text-[10px] text-faint",
+					children: new Date(t.due_at).toLocaleDateString()
+				}) : null]
+			})]
+		}, t.id))
+	});
+}
+function NoteWidget() {
+	const workspaceId = useOs((s) => s.workspaceId);
+	const [text, setText] = useState("");
+	const [saved, setSaved] = useState(false);
+	return /* @__PURE__ */ jsxs("form", {
+		onSubmit: async (e) => {
+			e.preventDefault();
+			if (!text.trim()) return;
+			await createNoteFn({ data: {
+				title: text.trim().split("\n")[0].slice(0, 60),
+				content: text,
+				workspaceId
+			} });
+			setText("");
+			setSaved(true);
+			window.setTimeout(() => setSaved(false), 1800);
+		},
+		children: [/* @__PURE__ */ jsx("textarea", {
+			value: text,
+			onChange: (e) => setText(e.target.value),
+			rows: 3,
+			placeholder: "Capture a thought…",
+			"aria-label": "Quick note",
+			className: "w-full resize-none rounded-lg border border-line bg-surface-1 px-2 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "mt-1 flex items-center justify-between",
+			children: [/* @__PURE__ */ jsx("span", {
+				className: "text-[10px] text-faint",
+				children: saved ? "Saved to Notes" : "Ctrl + Enter to save"
+			}), /* @__PURE__ */ jsxs("button", {
+				type: "submit",
+				className: "flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2 py-1 text-[11px] text-[var(--accent-fg)]",
+				children: [/* @__PURE__ */ jsx(Plus, { size: 11 }), " Save"]
+			})]
+		})]
+	});
+}
+function SystemWidget() {
+	const windows = useOs((s) => s.windows.length);
+	const online = useOs((s) => s.online);
+	const [quota, setQuota] = useState(null);
+	useEffect(() => {
+		statsFn().then((s) => setQuota(decode(s))).catch(() => setQuota(null));
+	}, []);
+	const pct = quota ? Math.min(100, Math.round(quota.used / Math.max(1, quota.limit) * 100)) : 0;
+	return /* @__PURE__ */ jsxs("dl", {
+		className: "space-y-1.5 text-xs",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex justify-between",
+				children: [/* @__PURE__ */ jsx("dt", {
+					className: "text-muted",
+					children: "Windows"
+				}), /* @__PURE__ */ jsx("dd", {
+					className: "tabular-nums",
+					children: windows
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex justify-between",
+				children: [/* @__PURE__ */ jsx("dt", {
+					className: "text-muted",
+					children: "Network"
+				}), /* @__PURE__ */ jsx("dd", {
+					className: online ? "text-success" : "text-warning",
+					children: online ? "Online" : "Offline"
+				})]
+			}),
+			quota ? /* @__PURE__ */ jsxs("div", { children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex justify-between",
+					children: [/* @__PURE__ */ jsx("dt", {
+						className: "text-muted",
+						children: "Storage"
+					}), /* @__PURE__ */ jsxs("dd", {
+						className: "tabular-nums",
+						children: [
+							formatBytes(quota.used),
+							" / ",
+							formatBytes(quota.limit)
+						]
+					})]
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2",
+					children: /* @__PURE__ */ jsx("div", {
+						className: "h-full rounded-full bg-[var(--accent)]",
+						style: { width: `${pct}%` }
+					})
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "mt-0.5 text-[10px] text-faint",
+					children: [quota.files, " files"]
+				})
+			] }) : /* @__PURE__ */ jsx("div", {
+				className: "text-faint",
+				children: "Storage unavailable"
+			})
+		]
+	});
+}
+// src/os/CommandPalette.tsx
+var ACTIONS = [
+	{
+		id: "act-lock",
+		title: "Lock session",
+		subtitle: "Require your PIN to return",
+		run: () => useOs.getState().setLocked(true)
+	},
+	{
+		id: "act-mission",
+		title: "Mission Control",
+		subtitle: "See every open window",
+		run: () => useOs.getState().setMission(true)
+	},
+	{
+		id: "act-tile",
+		title: "Tile all windows",
+		subtitle: "Grid the visible windows",
+		run: () => useOs.getState().tile("quad")
+	},
+	{
+		id: "act-cascade",
+		title: "Cascade windows",
+		subtitle: "Stack windows diagonally",
+		run: () => useOs.getState().cascade()
+	},
+	{
+		id: "act-closeall",
+		title: "Close all windows",
+		subtitle: "Start from an empty desktop",
+		run: () => useOs.getState().closeAll()
+	},
+	{
+		id: "act-widgets",
+		title: "Toggle desktop widgets",
+		subtitle: "Clock, agenda, tasks, notes, system",
+		run: () => useOs.getState().setSettings({ showWidgets: !useOs.getState().settings.showWidgets })
+	},
+	{
+		id: "act-settings",
+		title: "Appearance settings",
+		subtitle: "Themes, accent, density, wallpaper",
+		run: () => useOs.getState().openApp("settings")
+	},
+	{
+		id: "act-help",
+		title: "Keyboard shortcuts",
+		subtitle: "The full key map",
+		run: () => useOs.getState().openApp("help")
+	}
+];
+function openHit(hit) {
+	const s = useOs.getState();
+	if (hit.kind === "app") s.openApp(hit.id);
+	else if (hit.kind === "note") s.openApp("notes", { noteId: hit.id });
+	else if (hit.kind === "task") s.openApp("tasks", { taskId: hit.id });
+	else if (hit.kind === "event") s.openApp("calendar", { eventId: hit.id });
+	else if (hit.kind === "setting") s.openApp("settings");
+	else if (hit.path) s.openApp("files", { path: hit.path });
+	s.setPalette(false);
+}
+function CommandPalette() {
+	const open = useOs((s) => s.paletteOpen);
+	const [q, setQ] = useState("");
+	const [hits, setHits] = useState([]);
+	const [history, setHistory] = useState([]);
+	const [cursor, setCursor] = useState(0);
+	const [searching, setSearching] = useState(false);
+	const inputRef = useRef(null);
+	useEffect(() => {
+		if (!open) return;
+		setQ("");
+		setHits([]);
+		setCursor(0);
+		const id = window.setTimeout(() => inputRef.current?.focus(), 20);
+		searchHistoryFn().then((h) => setHistory(h)).catch(() => setHistory([]));
+		return () => window.clearTimeout(id);
+	}, [open]);
+	useEffect(() => {
+		if (!open) return;
+		const term = q.trim();
+		if (term.length < 2) {
+			setHits([]);
+			setSearching(false);
+			return;
+		}
+		setSearching(true);
+		const id = window.setTimeout(() => {
+			searchFn({ data: { query: term } }).then((res) => {
+				const parsed = decode(res, { results: [] });
+				setHits(parsed.results ?? []);
+			}).catch(() => setHits([])).finally(() => setSearching(false));
+		}, 140);
+		return () => window.clearTimeout(id);
+	}, [q, open]);
+	const rows = useMemo(() => {
+		const term = q.trim().toLowerCase();
+		const apps = APP_CATALOG.filter((a) => !term || a.name.toLowerCase().includes(term) || a.category.toLowerCase().includes(term) || a.description.toLowerCase().includes(term)).slice(0, 8).map((a) => ({
+			id: a.id,
+			kind: "app",
+			title: a.name,
+			subtitle: a.category,
+			group: "Applications"
+		}));
+		const actions = ACTIONS.filter((a) => !term || a.title.toLowerCase().includes(term) || a.subtitle.toLowerCase().includes(term)).slice(0, 5).map((a) => ({
+			id: a.id,
+			kind: "action",
+			title: a.title,
+			subtitle: a.subtitle,
+			group: "Actions"
+		}));
+		return [
+			...hits.map((h) => ({
+				...h,
+				group: "Results"
+			})),
+			...apps,
+			...actions
+		];
+	}, [q, hits]);
+	useEffect(() => {
+		setCursor(0);
+	}, [q, hits.length]);
+	if (!open) return null;
+	const run = (row) => {
+		if (row.kind === "action") {
+			ACTIONS.find((a) => a.id === row.id)?.run();
+			useOs.getState().setPalette(false);
+			return;
+		}
+		openHit(row);
+	};
+	let lastGroup = "";
+	return /* @__PURE__ */ jsx("div", {
+		className: "fixed inset-0 z-[80] grid place-items-start overflow-auto bg-[var(--scrim)] px-4 pt-[10vh] backdrop-blur-sm",
+		onClick: () => useOs.getState().setPalette(false),
+		role: "presentation",
+		children: /* @__PURE__ */ jsxs("section", {
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-label": "Command palette",
+			className: "glass-strong mx-auto w-full max-w-xl overflow-hidden rounded-2xl shadow-2xl",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex items-center gap-2 border-b border-line px-3 py-2.5",
+					children: [
+						/* @__PURE__ */ jsx(Search, {
+							size: 16,
+							className: "shrink-0 text-faint"
+						}),
+						/* @__PURE__ */ jsx("input", {
+							ref: inputRef,
+							value: q,
+							"aria-label": "Search apps, files, notes and commands",
+							onChange: (e) => setQ(e.target.value),
+							onKeyDown: (e) => {
+								if (e.key === "ArrowDown") {
+									e.preventDefault();
+									setCursor((c) => Math.min(rows.length - 1, c + 1));
+								} else if (e.key === "ArrowUp") {
+									e.preventDefault();
+									setCursor((c) => Math.max(0, c - 1));
+								} else if (e.key === "Enter" && rows[cursor]) {
+									e.preventDefault();
+									run(rows[cursor]);
+								} else if (e.key === "Escape") {
+									e.preventDefault();
+									useOs.getState().setPalette(false);
+								}
+							},
+							placeholder: "Search apps, files, notes, commands…",
+							className: "min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-faint"
+						}),
+						searching ? /* @__PURE__ */ jsx("span", {
+							className: "shrink-0 text-[10px] text-faint",
+							children: "searching…"
+						}) : null,
+						/* @__PURE__ */ jsx("kbd", {
+							className: "hidden shrink-0 rounded border border-line px-1.5 py-0.5 text-[10px] text-faint sm:block",
+							children: "Esc"
+						})
+					]
+				}),
+				!q && history.length ? /* @__PURE__ */ jsxs("div", {
+					className: "flex flex-wrap gap-1 border-b border-line px-3 py-2",
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "mr-1 text-[10px] uppercase tracking-wide text-faint",
+						children: "Recent"
+					}), history.slice(0, 6).map((h) => /* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "rounded-full bg-surface-1 px-2 py-0.5 text-[11px] text-muted hover:bg-surface-2 hover:text-fg",
+						onClick: () => setQ(h.query),
+						children: h.query
+					}, h.query))]
+				}) : null,
+				/* @__PURE__ */ jsx("div", {
+					className: "max-h-[52vh] overflow-auto p-1.5",
+					role: "listbox",
+					"aria-label": "Results",
+					children: rows.length === 0 ? /* @__PURE__ */ jsxs("p", {
+						className: "px-3 py-6 text-center text-sm text-muted",
+						children: [
+							"Nothing matches “",
+							q,
+							"”. Try a file name, a note title, or an app."
+						]
+					}) : rows.map((row, i) => {
+						const showGroup = row.group !== lastGroup;
+						lastGroup = row.group;
+						const active = i === cursor;
+						return /* @__PURE__ */ jsxs("div", { children: [showGroup ? /* @__PURE__ */ jsx("div", {
+							className: "px-2 pb-1 pt-2 text-[10px] font-medium uppercase tracking-[0.16em] text-faint",
+							children: row.group
+						}) : null, /* @__PURE__ */ jsxs("button", {
+							type: "button",
+							role: "option",
+							"aria-selected": active,
+							onPointerEnter: () => setCursor(i),
+							onClick: () => run(row),
+							className: `flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left ${active ? "bg-surface-2" : "hover:bg-surface-1"}`,
+							children: [
+								/* @__PURE__ */ jsx(RowIcon, { row }),
+								/* @__PURE__ */ jsxs("span", {
+									className: "min-w-0 flex-1",
+									children: [/* @__PURE__ */ jsx("span", {
+										className: "block truncate text-sm",
+										children: row.title
+									}), row.subtitle ? /* @__PURE__ */ jsx("span", {
+										className: "block truncate text-[11px] text-faint",
+										children: row.subtitle
+									}) : null]
+								}),
+								active ? /* @__PURE__ */ jsx(CornerDownLeft, {
+									size: 12,
+									className: "shrink-0 text-faint"
+								}) : null
+							]
+						})] }, `${row.group}:${row.kind}:${row.id}`);
+					})
+				}),
+				/* @__PURE__ */ jsxs("footer", {
+					className: "flex items-center justify-between gap-3 border-t border-line px-3 py-1.5 text-[10px] text-faint",
+					children: [/* @__PURE__ */ jsxs("span", {
+						className: "flex items-center gap-2",
+						children: [
+							/* @__PURE__ */ jsx("kbd", {
+								className: "rounded border border-line px-1",
+								children: "↑↓"
+							}),
+							" move",
+							/* @__PURE__ */ jsx("kbd", {
+								className: "rounded border border-line px-1",
+								children: "↵"
+							}),
+							" open"
+						]
+					}), /* @__PURE__ */ jsxs("span", {
+						className: "flex items-center gap-1",
+						children: [
+							/* @__PURE__ */ jsx(Sparkles, { size: 10 }),
+							" ",
+							APP_BY_ID.ai?.name ?? "Trosmos AI",
+							" understands plain language"
+						]
+					})]
+				})
+			]
+		})
+	});
+}
+function RowIcon({ row }) {
+	if (row.kind === "app") {
+		const def = APP_BY_ID[row.id];
+		return /* @__PURE__ */ jsx(AppGlyph, {
+			id: row.id,
+			icon: def?.icon ?? "folder",
+			size: 15
+		});
+	}
+	if (row.kind === "action") return /* @__PURE__ */ jsx(Command, {
+		size: 15,
+		className: "text-accent-text"
+	});
+	if (row.kind === "note") return /* @__PURE__ */ jsx(FileText, {
+		size: 15,
+		className: "text-warning"
+	});
+	return /* @__PURE__ */ jsx(AppWindow, {
+		size: 15,
+		className: "text-muted"
+	});
+}
+// src/os/NotificationCenter.tsx
+function parseNotifData(raw) {
+	if (!raw) return {};
+	try {
+		return JSON.parse(raw);
+	} catch {
+		return {};
+	}
+}
+function useNotifications() {
+	const query = useQuery({
+		queryKey: ["trosmos-notifs"],
+		queryFn: () => listNotificationsFn(),
+		refetchInterval: 15e3
+	});
+	const rows = query.data ?? [];
+	return {
+		query,
+		rows,
+		unread: rows.filter((n) => n.is_read !== true && n.is_read !== "t" && n.is_read !== 1).length
+	};
+}
+/** The notification centre: grouped by day, with inline task actions. */
+function NotificationCenter() {
+	const open = useOs((s) => s.notifOpen);
+	const settings = useOs((s) => s.settings);
+	const { query, rows } = useNotifications();
+	const groups = useMemo(() => {
+		const today = /* @__PURE__ */ new Date();
+		const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+		const buckets = [{
+			label: "Today",
+			items: []
+		}, {
+			label: "Earlier",
+			items: []
+		}];
+		for (const n of rows) buckets[new Date(n.created_at).getTime() >= startOfDay ? 0 : 1].items.push(n);
+		return buckets.filter((b) => b.items.length);
+	}, [rows]);
+	if (!open) return null;
+	return /* @__PURE__ */ jsxs("aside", {
+		className: "glass-strong absolute right-2 top-11 z-[70] flex max-h-[min(78vh,620px)] w-[min(92vw,360px)] flex-col overflow-hidden rounded-2xl shadow-2xl",
+		onClick: (e) => e.stopPropagation(),
+		"aria-label": "Notification centre",
+		children: [
+			/* @__PURE__ */ jsxs("header", {
+				className: "flex items-center gap-2 border-b border-line px-3 py-2",
+				children: [
+					/* @__PURE__ */ jsx("h2", {
+						className: "flex-1 font-display text-sm",
+						children: "Notifications"
+					}),
+					/* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "rounded-lg p-1 text-muted hover:bg-surface-2 hover:text-fg",
+						title: "Mark all as read",
+						"aria-label": "Mark all as read",
+						onClick: () => void markNotifFn({ data: { all: true } }).then(() => query.refetch()),
+						children: /* @__PURE__ */ jsx(CheckCheck, { size: 14 })
+					}),
+					/* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "rounded-lg p-1 text-muted hover:bg-surface-2 hover:text-fg",
+						title: "Close",
+						"aria-label": "Close notifications",
+						onClick: () => useOs.getState().setNotif(false),
+						children: /* @__PURE__ */ jsx(X, { size: 14 })
+					})
+				]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex items-center justify-between border-b border-line px-3 py-1.5 text-[11px] text-faint",
+				children: [/* @__PURE__ */ jsx("span", { children: settings.doNotDisturb ? "Do not disturb is on" : "Alerts are on" }), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: `rounded-full px-2 py-0.5 ${settings.doNotDisturb ? "bg-warning-soft text-warning" : "bg-surface-1 text-muted"}`,
+					onClick: () => useOs.getState().setSettings({ doNotDisturb: !settings.doNotDisturb }),
+					children: settings.doNotDisturb ? "Pause" : "Focus"
+				})]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "min-h-0 flex-1 overflow-auto p-2",
+				children: groups.length === 0 ? /* @__PURE__ */ jsxs("div", {
+					className: "grid place-items-center gap-2 px-4 py-10 text-center text-sm text-muted",
+					children: [/* @__PURE__ */ jsx(Inbox, {
+						size: 26,
+						className: "text-faint"
+					}), "You're all caught up."]
+				}) : groups.map((group) => /* @__PURE__ */ jsxs("section", {
+					className: "mb-2",
+					children: [/* @__PURE__ */ jsx("h3", {
+						className: "px-1 pb-1 text-[10px] font-medium uppercase tracking-[0.16em] text-faint",
+						children: group.label
+					}), group.items.map((n) => {
+						const data = parseNotifData(n.data_json);
+						const unread = n.is_read !== true && n.is_read !== "t" && n.is_read !== 1;
+						return /* @__PURE__ */ jsxs("article", {
+							className: `mb-1.5 rounded-xl border px-2.5 py-2 text-sm ${unread ? "border-line-strong bg-surface-2" : "border-transparent bg-surface-1"}`,
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "flex items-start gap-1.5",
+								children: [
+									unread ? /* @__PURE__ */ jsx("span", { className: "mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--accent)]" }) : null,
+									/* @__PURE__ */ jsxs("div", {
+										className: "min-w-0 flex-1",
+										children: [/* @__PURE__ */ jsx("div", {
+											className: "truncate font-medium",
+											children: n.title
+										}), n.body ? /* @__PURE__ */ jsx("p", {
+											className: "line-clamp-2 text-xs leading-snug text-muted",
+											children: n.body
+										}) : null]
+									}),
+									/* @__PURE__ */ jsx("button", {
+										type: "button",
+										"aria-label": "Dismiss notification",
+										className: "rounded p-0.5 text-faint hover:text-danger",
+										onClick: () => void dismissNotifFn({ data: { id: n.id } }).then(() => query.refetch()),
+										children: /* @__PURE__ */ jsx(Trash2, { size: 12 })
+									})
+								]
+							}), /* @__PURE__ */ jsxs("div", {
+								className: "mt-1.5 flex flex-wrap gap-1 text-[11px]",
+								children: [
+									/* @__PURE__ */ jsx("button", {
+										type: "button",
+										className: "rounded-md bg-surface-2 px-1.5 py-0.5 hover:bg-surface-3",
+										onClick: () => {
+											const s = useOs.getState();
+											if (data.kind === "task") s.openApp("tasks", { taskId: data.id });
+											else if (data.kind === "event") s.openApp("calendar", { eventId: data.id });
+											else if (n.category === "jobs") s.openApp("monitor");
+											s.setNotif(false);
+											notificationActionFn({ data: {
+												id: n.id,
+												action: "read"
+											} }).then(() => query.refetch());
+										},
+										children: "Open"
+									}),
+									data.kind === "task" ? /* @__PURE__ */ jsx("button", {
+										type: "button",
+										className: "rounded-md bg-surface-2 px-1.5 py-0.5 hover:bg-surface-3",
+										onClick: () => void notificationActionFn({ data: {
+											id: n.id,
+											action: "complete"
+										} }).then(() => query.refetch()),
+										children: "Complete"
+									}) : null,
+									/* @__PURE__ */ jsx("button", {
+										type: "button",
+										className: "rounded-md bg-surface-2 px-1.5 py-0.5 hover:bg-surface-3",
+										onClick: () => void notificationActionFn({ data: {
+											id: n.id,
+											action: "snooze"
+										} }).then(() => query.refetch()),
+										children: "Snooze 30m"
+									})
+								]
+							})]
+						}, n.id);
+					})]
+				}, group.label))
+			}),
+			/* @__PURE__ */ jsxs("footer", {
+				className: "border-t border-line px-3 py-1.5 text-[10px] text-faint",
+				children: [/* @__PURE__ */ jsx(BellOff, {
+					size: 10,
+					className: "mr-1 inline"
+				}), "Reminders check every minute while Trosmos is open."]
+			})
+		]
+	});
+}
+// src/os/MissionControl.tsx
+/**
+* Mission Control — every open window on one screen.
+*
+* Cards use each app's accent and live window state, so you can find the window
+* you want without alt-tabbing through titles. Escape, the backdrop and the
+* close button all dismiss it.
+*/
+function MissionControl() {
+	const open = useOs((s) => s.missionOpen);
+	const windows = useOs((s) => s.windows);
+	useEffect(() => {
+		if (!open) return;
+		const onKey = (e) => {
+			if (e.key === "Escape") useOs.getState().setMission(false);
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [open]);
+	if (!open) return null;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "fixed inset-0 z-[85] overflow-auto bg-[var(--scrim)] p-4 backdrop-blur-md sm:p-8",
+		onClick: () => useOs.getState().setMission(false),
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Mission Control",
+		children: [/* @__PURE__ */ jsxs("header", {
+			className: "mx-auto mb-4 flex max-w-6xl flex-wrap items-center gap-2",
+			children: [
+				/* @__PURE__ */ jsxs("h2", {
+					className: "flex items-center gap-2 font-display text-lg",
+					children: [/* @__PURE__ */ jsx(Layers, {
+						size: 16,
+						className: "text-accent-text"
+					}), " Mission Control"]
+				}),
+				/* @__PURE__ */ jsxs("span", {
+					className: "text-xs text-faint",
+					children: [
+						windows.length,
+						" window",
+						windows.length === 1 ? "" : "s"
+					]
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "ml-auto flex flex-wrap items-center gap-1",
+					onClick: (e) => e.stopPropagation(),
+					children: [
+						/* @__PURE__ */ jsxs("button", {
+							type: "button",
+							className: "flex items-center gap-1 rounded-lg bg-surface-2 px-2.5 py-1 text-xs hover:bg-surface-3",
+							onClick: () => {
+								const ids = useOs.getState().windows.filter((w) => !w.minimized).map((w) => w.id);
+								if (ids.length > 1) useOs.getState().groupWindows(ids);
+							},
+							children: [/* @__PURE__ */ jsx(Combine, { size: 12 }), " Group visible"]
+						}),
+						/* @__PURE__ */ jsxs("button", {
+							type: "button",
+							className: "flex items-center gap-1 rounded-lg bg-surface-2 px-2.5 py-1 text-xs hover:bg-surface-3",
+							onClick: () => {
+								const s = useOs.getState();
+								s.windows.forEach((w) => s.ungroup(w.id));
+							},
+							children: [/* @__PURE__ */ jsx(Ungroup, { size: 12 }), " Ungroup all"]
+						}),
+						/* @__PURE__ */ jsxs("button", {
+							type: "button",
+							className: "flex items-center gap-1 rounded-lg bg-surface-2 px-2.5 py-1 text-xs hover:bg-surface-3",
+							onClick: () => useOs.getState().tile("quad"),
+							children: [/* @__PURE__ */ jsx(Maximize2, { size: 12 }), " Tile"]
+						}),
+						/* @__PURE__ */ jsx("button", {
+							type: "button",
+							"aria-label": "Close Mission Control",
+							className: "rounded-lg p-1 text-muted hover:bg-surface-2 hover:text-fg",
+							onClick: () => useOs.getState().setMission(false),
+							children: /* @__PURE__ */ jsx(X, { size: 16 })
+						})
+					]
+				})
+			]
+		}), /* @__PURE__ */ jsx("div", {
+			className: "mx-auto grid max-w-6xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3",
+			onClick: (e) => e.stopPropagation(),
+			children: windows.length === 0 ? /* @__PURE__ */ jsxs("p", {
+				className: "col-span-full rounded-2xl border border-dashed border-line-strong p-10 text-center text-sm text-muted",
+				children: [
+					"No windows open. Press ",
+					/* @__PURE__ */ jsx("kbd", {
+						className: "rounded border border-line px-1",
+						children: "Ctrl"
+					}),
+					" ",
+					/* @__PURE__ */ jsx("kbd", {
+						className: "rounded border border-line px-1",
+						children: "Space"
+					}),
+					" for the launcher."
+				]
+			}) : windows.map((w) => {
+				const def = APP_BY_ID[w.appId];
+				return /* @__PURE__ */ jsxs("article", {
+					className: "glass-strong group flex flex-col overflow-hidden rounded-2xl border border-line text-left shadow-lg transition-transform hover:-translate-y-0.5",
+					children: [
+						/* @__PURE__ */ jsxs("header", {
+							className: "flex items-center gap-2 border-b border-line px-3 py-2",
+							children: [
+								/* @__PURE__ */ jsx(AppGlyph, {
+									id: w.appId,
+									icon: def?.icon ?? "window",
+									size: 13
+								}),
+								/* @__PURE__ */ jsx("h3", {
+									className: "min-w-0 flex-1 truncate text-sm",
+									children: w.title
+								}),
+								/* @__PURE__ */ jsx("button", {
+									type: "button",
+									"aria-label": `Close ${w.title}`,
+									className: "rounded p-0.5 text-faint opacity-0 transition-opacity hover:text-danger group-hover:opacity-100",
+									onClick: () => useOs.getState().close(w.id),
+									children: /* @__PURE__ */ jsx(X, { size: 13 })
+								})
+							]
+						}),
+						/* @__PURE__ */ jsxs("button", {
+							type: "button",
+							className: "flex flex-1 items-center justify-center gap-2 px-3 py-8 text-xs text-muted hover:bg-surface-1",
+							onClick: () => {
+								useOs.getState().focus(w.id);
+								useOs.getState().setMission(false);
+							},
+							children: [w.minimized ? /* @__PURE__ */ jsx(Minimize2, { size: 14 }) : /* @__PURE__ */ jsx(Maximize2, { size: 14 }), /* @__PURE__ */ jsx("span", { children: w.minimized ? "Minimized — click to restore" : w.maximized ? "Maximized — click to focus" : "Floating — click to focus" })]
+						}),
+						/* @__PURE__ */ jsxs("footer", {
+							className: "flex items-center justify-between border-t border-line px-3 py-1 text-[10px] text-faint",
+							children: [/* @__PURE__ */ jsx("span", { children: def?.category ?? "App" }), /* @__PURE__ */ jsx("span", { children: w.snapped ? `snapped ${w.snapped}` : w.groupId ? "grouped" : "free" })]
+						})
+					]
+				}, w.id);
+			})
+		})]
+	});
+}
+// src/os/ContextMenu.tsx
+/** A themed context menu, positioned inside the viewport and keyboard-dismissable. */
+function ContextMenu() {
+	const menu = useOs((s) => s.contextMenu);
+	const ref = useRef(null);
+	useEffect(() => {
+		if (!menu) return;
+		const onDown = (e) => {
+			if (ref.current?.contains(e.target)) return;
+			useOs.getState().setContext(null);
+		};
+		const onKey = (e) => {
+			if (e.key === "Escape") useOs.getState().setContext(null);
+		};
+		window.addEventListener("pointerdown", onDown);
+		window.addEventListener("keydown", onKey);
+		return () => {
+			window.removeEventListener("pointerdown", onDown);
+			window.removeEventListener("keydown", onKey);
+		};
+	}, [menu]);
+	if (!menu) return null;
+	const width = 200;
+	const height = Math.min(menu.items.length * 32 + 12, 320);
+	const left = Math.min(menu.x, window.innerWidth - width - 8);
+	const top = Math.min(menu.y, window.innerHeight - height - 8);
+	return /* @__PURE__ */ jsx("ul", {
+		ref,
+		role: "menu",
+		className: "glass-strong fixed z-[95] min-w-[180px] rounded-xl py-1 text-sm shadow-2xl",
+		style: {
+			left,
+			top
+		},
+		children: menu.items.map((item, i) => item.label === "-" ? /* @__PURE__ */ jsx("li", {
+			role: "separator",
+			className: "my-1 h-px bg-[var(--border)]"
+		}, `sep-${i}`) : /* @__PURE__ */ jsx("li", {
+			role: "none",
+			children: /* @__PURE__ */ jsx("button", {
+				type: "button",
+				role: "menuitem",
+				className: `block w-full px-3 py-1.5 text-left hover:bg-surface-2 ${item.danger ? "text-danger" : ""}`,
+				onClick: () => {
+					menu.onAction?.(item.action);
+					useOs.getState().setContext(null);
+				},
+				children: item.label
+			})
+		}, item.action + i))
+	});
+}
+// src/os/WindowSwitcher.tsx
+/** Alt-Tab style window switcher: one card per app, live window counts. */
+function WindowSwitcher() {
+	const open = useOs((s) => s.switcherOpen);
+	const windows = useOs((s) => s.windows);
+	const focusedId = useOs((s) => s.focusedId);
+	useEffect(() => {
+		if (!open) return;
+		const onKey = (e) => {
+			if (e.key === "Escape") useOs.getState().setSwitcher(false);
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [open]);
+	if (!open || windows.length === 0) return null;
+	return /* @__PURE__ */ jsx("div", {
+		className: "fixed inset-0 z-[75] grid place-items-center bg-[var(--scrim)] p-6 backdrop-blur-sm",
+		onClick: () => useOs.getState().setSwitcher(false),
+		role: "dialog",
+		"aria-label": "Switch window",
+		children: /* @__PURE__ */ jsx("div", {
+			className: "flex max-w-3xl flex-wrap justify-center gap-2",
+			onClick: (e) => e.stopPropagation(),
+			children: windows.map((w) => {
+				const def = APP_BY_ID[w.appId];
+				const active = w.id === focusedId;
+				return /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					className: `glass-strong flex w-40 flex-col items-center gap-2 rounded-2xl px-3 py-4 text-center text-xs ${active ? "ring-2 ring-[var(--accent)]" : "hover:bg-surface-2"}`,
+					onClick: () => {
+						useOs.getState().focus(w.id);
+						useOs.getState().setSwitcher(false);
+					},
+					children: [
+						/* @__PURE__ */ jsx(AppGlyph, {
+							id: w.appId,
+							icon: def?.icon ?? "window",
+							size: 18
+						}),
+						/* @__PURE__ */ jsx("span", {
+							className: "line-clamp-2",
+							children: w.title
+						}),
+						/* @__PURE__ */ jsx("span", {
+							className: "text-[10px] text-faint",
+							children: w.minimized ? "minimized" : "open"
+						})
+					]
+				}, w.id);
+			})
+		})
+	});
+}
+// src/os/LockOverlay.tsx
+/** The session lock: wallpaper, clock, and either a PIN pad or one-tap unlock. */
+function LockOverlay() {
+	const locked = useOs((s) => s.locked);
+	const settings = useOs((s) => s.settings);
+	const user = useCurrentUser();
+	const [pin, setPin] = useState("");
+	const [error, setError] = useState(false);
+	const [now, setNow] = useState(null);
+	const inputRef = useRef(null);
+	const hasPin = Boolean(settings.lockPinHash);
+	useEffect(() => {
+		if (!locked) return;
+		setPin("");
+		setError(false);
+		setNow(/* @__PURE__ */ new Date());
+		const id = window.setInterval(() => setNow(/* @__PURE__ */ new Date()), 1e4);
+		const focus = window.setTimeout(() => inputRef.current?.focus(), 60);
+		return () => {
+			window.clearInterval(id);
+			window.clearTimeout(focus);
+		};
+	}, [locked]);
+	if (!locked) return null;
+	const unlock = async () => {
+		if (!await verifyPin(pin, settings.lockPinHash)) {
+			setError(true);
+			setPin("");
+			window.setTimeout(() => setError(false), 900);
+			return;
+		}
+		setPin("");
+		useOs.getState().setLocked(false);
+	};
+	return /* @__PURE__ */ jsxs("div", {
+		className: "fixed inset-0 z-[120] grid place-items-center overflow-hidden px-4",
+		role: "dialog",
+		"aria-label": "Session locked",
+		children: [/* @__PURE__ */ jsx(Wallpaper, {
+			id: settings.wallpaper,
+			dim: (settings.wallpaperDim ?? .18) + .1
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "glass-strong relative z-10 w-[min(92vw,360px)] rounded-3xl p-7 text-center shadow-2xl",
+			children: [
+				/* @__PURE__ */ jsx("span", {
+					className: "mx-auto grid size-12 place-items-center rounded-2xl border border-line bg-surface-1",
+					children: /* @__PURE__ */ jsx(TrosmosMark, { size: 22 })
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "mt-3 font-display text-4xl font-semibold tabular-nums",
+					children: now ? formatClock(now, settings.clockFormat) : "--:--"
+				}),
+				/* @__PURE__ */ jsx("p", {
+					className: "mt-1 text-xs text-muted",
+					children: now ? formatLongDate(now) : ""
+				}),
+				/* @__PURE__ */ jsx("p", {
+					className: "mt-4 text-sm",
+					children: user?.displayName || "Session locked"
+				}),
+				user?.primaryEmail ? /* @__PURE__ */ jsx("p", {
+					className: "text-[11px] text-faint",
+					children: user.primaryEmail
+				}) : null,
+				hasPin ? /* @__PURE__ */ jsxs("form", {
+					className: "mt-5",
+					onSubmit: (e) => {
+						e.preventDefault();
+						if (pin.length >= 4) unlock();
+					},
+					children: [
+						/* @__PURE__ */ jsx("input", {
+							ref: inputRef,
+							value: pin,
+							onChange: (e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8)),
+							inputMode: "numeric",
+							autoComplete: "off",
+							"aria-label": "Session PIN",
+							placeholder: "••••",
+							className: `w-full rounded-xl border bg-surface-1 px-3 py-2.5 text-center text-lg tracking-[0.5em] outline-none transition-colors ${error ? "border-[var(--danger)]" : "border-line focus:border-[var(--accent)]"}`
+						}),
+						/* @__PURE__ */ jsx("p", {
+							className: `mt-1.5 h-4 text-[11px] ${error ? "text-danger" : "text-faint"}`,
+							children: error ? "That PIN is not right." : "Enter your PIN to unlock"
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "mt-3 flex items-center justify-center gap-2",
+							children: [/* @__PURE__ */ jsxs("button", {
+								type: "submit",
+								disabled: pin.length < 4,
+								className: "flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] disabled:opacity-50",
+								children: [/* @__PURE__ */ jsx(Unlock, { size: 14 }), " Unlock"]
+							}), /* @__PURE__ */ jsx("button", {
+								type: "button",
+								"aria-label": "Clear PIN",
+								className: "grid size-9 place-items-center rounded-xl bg-surface-2 text-muted hover:bg-surface-3",
+								onClick: () => setPin((p) => p.slice(0, -1)),
+								children: /* @__PURE__ */ jsx(Delete, { size: 14 })
+							})]
+						})
+					]
+				}) : /* @__PURE__ */ jsxs("div", {
+					className: "mt-5 space-y-2",
+					children: [/* @__PURE__ */ jsxs("button", {
+						type: "button",
+						className: "flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)]",
+						onClick: () => useOs.getState().setLocked(false),
+						children: [/* @__PURE__ */ jsx(Unlock, { size: 14 }), " Unlock"]
+					}), /* @__PURE__ */ jsx("p", {
+						className: "text-[10px] leading-relaxed text-faint",
+						children: "Add a 4–8 digit PIN in Settings → Security to require it when you come back."
+					})]
+				}),
+				/* @__PURE__ */ jsxs("button", {
+					type: "button",
+					className: "mt-4 flex w-full items-center justify-center gap-1 text-[11px] text-muted hover:text-fg",
+					onClick: () => void signOut("/"),
+					children: [/* @__PURE__ */ jsx(LogOut, { size: 11 }), " Sign in as someone else"]
+				})
+			]
+		})]
+	});
+}
+// src/os/Toasts.tsx
+var ICONS = {
+	info: Info,
+	success: CheckCircle2,
+	warning: AlertTriangle,
+	danger: XCircle
+};
+var TONE = {
+	info: "text-info",
+	success: "text-success",
+	warning: "text-warning",
+	danger: "text-danger"
+};
+var LIFETIME_MS = 6e3;
+function ToastCard({ toast }) {
+	const dismiss = useOs((s) => s.dismissToast);
+	const Icon = ICONS[toast.kind ?? "info"];
+	useEffect(() => {
+		const id = window.setTimeout(() => dismiss(toast.id), LIFETIME_MS);
+		return () => window.clearTimeout(id);
+	}, [dismiss, toast.id]);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "glass pointer-events-auto flex w-[min(22rem,calc(100vw-2rem))] items-start gap-2.5 rounded-xl px-3 py-2.5 shadow-[var(--shadow-window)]",
+		role: "status",
+		children: [
+			/* @__PURE__ */ jsx(Icon, {
+				size: 15,
+				className: `mt-0.5 shrink-0 ${TONE[toast.kind ?? "info"]}`,
+				"aria-hidden": true
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "min-w-0 flex-1",
+				children: [/* @__PURE__ */ jsx("p", {
+					className: "text-[13px] font-medium leading-snug text-fg",
+					children: toast.title
+				}), toast.body ? /* @__PURE__ */ jsx("p", {
+					className: "mt-0.5 text-xs leading-snug text-muted",
+					children: toast.body
+				}) : null]
+			}),
+			/* @__PURE__ */ jsx("button", {
+				type: "button",
+				onClick: () => dismiss(toast.id),
+				"aria-label": "Dismiss message",
+				className: "shrink-0 rounded-md p-1 text-faint transition-colors hover:bg-surface-2 hover:text-fg",
+				children: /* @__PURE__ */ jsx(X, { size: 13 })
+			})
+		]
+	});
+}
+/** Shell-level transient messages, stacked above the dock. */
+function Toasts() {
+	const toasts = useOs((s) => s.toasts);
+	if (useOs((s) => s.locked) || !toasts.length) return null;
+	return /* @__PURE__ */ jsx("div", {
+		className: "pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] z-[60] flex flex-col items-center gap-2 px-4 sm:bottom-24",
+		"aria-live": "polite",
+		children: toasts.map((toast) => /* @__PURE__ */ jsx(ToastCard, { toast }, toast.id))
+	});
+}
+// src/os/use-theme.ts
+/**
+* Keeps the DOM in sync with the appearance settings.
+*
+* Re-applies when settings change, when the OS colour preference flips (for
+* `auto`), on a one-minute tick so a sunrise/sunset schedule lands on time, and
+* marks the document hidden so wallpapers stop animating in a background tab.
+*/
+function useThemeSync() {
+	const settings = useOs((s) => s.settings);
+	const hydrated = useOs((s) => s.hydrated);
+	useEffect(() => {
+		if (!hydrated) return;
+		applyTheme(settings);
+	}, [settings, hydrated]);
+	useEffect(() => {
+		if (!hydrated) return;
+		if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+		const mq = window.matchMedia("(prefers-color-scheme: light)");
+		const onChange = () => {
+			const live = useOs.getState().settings;
+			if (live.theme !== "auto" || live.themeScheduleEnabled) return;
+			applyTheme(live);
+		};
+		mq.addEventListener("change", onChange);
+		return () => mq.removeEventListener("change", onChange);
+	}, [hydrated]);
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		const tick = () => {
+			const live = useOs.getState().settings;
+			if (live.theme !== "auto" || !live.themeScheduleEnabled) return;
+			const next = resolveAutoTheme(live);
+			if (document.documentElement.dataset.theme !== next) applyTheme(live);
+		};
+		const id = window.setInterval(tick, 6e4);
+		const onVisible = () => {
+			document.documentElement.classList.toggle("tab-hidden", document.hidden);
+			tick();
+		};
+		document.addEventListener("visibilitychange", onVisible);
+		onVisible();
+		return () => {
+			window.clearInterval(id);
+			document.removeEventListener("visibilitychange", onVisible);
+		};
+	}, []);
+	useEffect(() => {
+		const root = document.documentElement;
+		root.classList.toggle("large-pointer", settings.largePointer);
+		root.classList.toggle("high-contrast", settings.highContrast);
+		root.classList.toggle("reduce-motion", settings.reduceMotion || settings.motion === "none");
+	}, [
+		settings.largePointer,
+		settings.highContrast,
+		settings.reduceMotion,
+		settings.motion
+	]);
+}
+// src/os/Desktop.tsx
+/**
+* The desktop shell.
+*
+* Composition only: state and persistence live here, while the menu bar, dock,
+* launcher, widgets, palette, notification centre, Mission Control, context menu
+* and lock screen are their own components. That keeps this file about the OS
+* lifecycle — boot, hydrate, autosave, shortcuts — instead of 900 lines of JSX.
+*/
+function DesktopShell() {
+	const windows = useOs((s) => s.windows);
+	const snap = useOs((s) => s.snap);
+	const settings = useOs((s) => s.settings);
+	const startOpen = useOs((s) => s.startOpen);
+	const notifOpen = useOs((s) => s.notifOpen);
+	const desktopIcons = useOs((s) => s.desktopIcons);
+	const selection = useOs((s) => s.selection);
+	const rubber = useOs((s) => s.rubber);
+	const dockApps = useOs((s) => s.dockApps);
+	const wallpaperOverride = useOs((s) => s.wallpaperOverride);
+	const [clock, setClock] = useState(/* @__PURE__ */ new Date());
+	const rubberOrigin = useRef(null);
+	const iconDrag = useRef(null);
+	useThemeSync();
+	const { unread } = useNotifications();
+	const boot = useQuery({
+		queryKey: ["trosmos-boot"],
+		queryFn: () => bootOs()
+	});
+	async function hydrateWorkspace(workspaceId) {
+		useOs.getState().setWorkspace(workspaceId);
+		const [layout, desk] = await Promise.all([loadLayoutFn({ data: { workspaceId } }), loadDesktopFn({ data: { workspaceId } }).catch(() => null)]);
+		useOs.getState().hydrateLayout(Array.isArray(layout) ? layout : []);
+		if (desk) {
+			const parsed = decode(desk, {});
+			if (parsed.icons?.length) useOs.getState().setIcons(parsed.icons);
+			if (parsed.dock?.length) useOs.getState().setDock(parsed.dock);
+			useOs.getState().setWallpaperOverride(parsed.wallpaper ?? null);
+		}
+		useOs.getState().setLayoutReady(true);
+	}
+	useEffect(() => {
+		if (!boot.data) return;
+		const data = boot.data;
+		useOs.getState().setSettings(data.settings);
+		useOs.getState().setHydrated(true);
+		const active = data.workspaces.find((w) => w.is_active === true || w.is_active === "t");
+		if (!active) {
+			useOs.getState().setLayoutReady(true);
+			return;
+		}
+		const live = useOs.getState();
+		if (live.workspaceId === active.id && live.windows.length) {
+			useOs.getState().setLayoutReady(true);
+			return;
+		}
+		hydrateWorkspace(active.id);
+	}, [boot.data]);
+	useEffect(() => {
+		const tick = window.setInterval(() => setClock(/* @__PURE__ */ new Date()), 1e3);
+		const sync = async () => {
+			const result = await flushQueue((rec) => applyMutationFn({ data: {
+				op: rec.op,
+				idempotencyKey: rec.idempotencyKey,
+				payload: rec.payload
+			} }));
+			const left = await listQueued();
+			useOs.getState().setSyncPending(left.filter((r) => r.status !== "applied").length);
+			if (result.failed > 0) useOs.getState().pushToast({
+				title: `${result.failed} change${result.failed === 1 ? "" : "s"} could not sync`,
+				body: "They stay queued and retry automatically.",
+				kind: "warning"
+			});
+		};
+		const on = () => {
+			const next = navigator.onLine;
+			useOs.getState().setOnline(next);
+			if (next) sync();
+		};
+		window.addEventListener("online", on);
+		window.addEventListener("offline", on);
+		on();
+		const poll = window.setInterval(() => {
+			if (!navigator.onLine) listQueued().then((rows) => useOs.getState().setSyncPending(rows.filter((r) => r.status !== "applied").length));
+		}, 5e3);
+		return () => {
+			window.clearInterval(tick);
+			window.clearInterval(poll);
+			window.removeEventListener("online", on);
+			window.removeEventListener("offline", on);
+		};
+	}, []);
+	useEffect(() => {
+		const minutes = settings.autoLockMinutes;
+		if (!minutes) return;
+		let timer = 0;
+		const reset = () => {
+			window.clearTimeout(timer);
+			if (useOs.getState().locked) return;
+			timer = window.setTimeout(() => useOs.getState().setLocked(true), minutes * 6e4);
+		};
+		reset();
+		const events = [
+			"pointerdown",
+			"pointermove",
+			"keydown",
+			"wheel",
+			"focus"
+		];
+		events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+		return () => {
+			window.clearTimeout(timer);
+			events.forEach((e) => window.removeEventListener(e, reset));
+		};
+	}, [settings.autoLockMinutes]);
+	useEffect(() => {
+		const onKey = (e) => {
+			const tag = e.target?.tagName;
+			const typing = tag === "INPUT" || tag === "TEXTAREA" || Boolean(e.target?.isContentEditable);
+			const hit = matchShortcut({
+				metaKey: e.metaKey,
+				ctrlKey: e.ctrlKey,
+				altKey: e.altKey,
+				shiftKey: e.shiftKey,
+				key: e.key
+			});
+			const s = useOs.getState();
+			if (!hit && !typing) {
+				if (e.key === "Enter" && s.selection.length) {
+					e.preventDefault();
+					const ic = s.desktopIcons.find((i) => i.id === s.selection[0]);
+					if (ic?.path) s.openApp(ic.appId || "files", { path: ic.path });
+					else if (ic?.appId) s.openApp(ic.appId);
+					return;
+				}
+				if ((e.key === "Delete" || e.key === "Backspace") && s.selection.length && !s.focusedId) {
+					e.preventDefault();
+					s.setIcons(s.desktopIcons.filter((ic) => !s.selection.includes(ic.id)));
+					s.selectIcons([]);
+					return;
+				}
+				if ([
+					"ArrowUp",
+					"ArrowDown",
+					"ArrowLeft",
+					"ArrowRight"
+				].includes(e.key) && s.desktopIcons.length) {
+					e.preventDefault();
+					const icons = [...s.desktopIcons].sort((a, b) => a.y - b.y || a.x - b.x);
+					const cur = icons.findIndex((ic) => s.selection.includes(ic.id));
+					let next = cur < 0 ? 0 : cur;
+					if (e.key === "ArrowDown" || e.key === "ArrowRight") next = Math.min(icons.length - 1, next + 1);
+					else next = Math.max(0, next - 1);
+					s.selectIcons([icons[next].id]);
+					return;
+				}
+			}
+			if (!hit) return;
+			if (typing && hit.action !== "escape" && hit.action !== "save" && hit.action !== "find") return;
+			switch (hit.action) {
+				case "palette":
+					e.preventDefault();
+					s.setPalette(!s.paletteOpen);
+					break;
+				case "ai":
+					e.preventDefault();
+					s.openApp("ai");
+					break;
+				case "search":
+					e.preventDefault();
+					s.openApp("search");
+					break;
+				case "launcher":
+					e.preventDefault();
+					s.setStart(!s.startOpen);
+					break;
+				case "overview":
+					e.preventDefault();
+					s.setMission(!s.missionOpen);
+					break;
+				case "cycle":
+					e.preventDefault();
+					s.setSwitcher(true);
+					s.cycle();
+					break;
+				case "close":
+					e.preventDefault();
+					s.closeFocused();
+					break;
+				case "minimize":
+					e.preventDefault();
+					if (s.focusedId) s.minimize(s.focusedId);
+					break;
+				case "maximize":
+					e.preventDefault();
+					if (s.focusedId) s.toggleMax(s.focusedId);
+					break;
+				case "snap-left":
+					e.preventDefault();
+					s.tile("left");
+					break;
+				case "snap-right":
+					e.preventDefault();
+					s.tile("right");
+					break;
+				case "snap-max":
+					e.preventDefault();
+					s.tile("max");
+					break;
+				case "tile-quad":
+					e.preventDefault();
+					s.tile("quad");
+					break;
+				case "escape":
+					if (s.missionOpen) return s.setMission(false);
+					if (s.paletteOpen) return s.setPalette(false);
+					if (s.startOpen) return s.setStart(false);
+					if (s.notifOpen) return s.setNotif(false);
+					if (s.switcherOpen) return s.setSwitcher(false);
+					if (s.contextMenu) return s.setContext(null);
+					s.closeFocused();
+					break;
+				case "lock":
+					e.preventDefault();
+					s.setLocked(true);
+					break;
+				case "files":
+					e.preventDefault();
+					s.openApp("files");
+					break;
+				case "terminal":
+					e.preventDefault();
+					s.openApp("terminal");
+					break;
+				case "notes":
+					e.preventDefault();
+					s.openApp("notes");
+					break;
+				case "tasks":
+					e.preventDefault();
+					s.openApp("tasks");
+					break;
+				case "settings":
+					e.preventDefault();
+					s.openApp("settings");
+					break;
+				case "select-all":
+					if (!typing) {
+						e.preventDefault();
+						s.selectIcons(s.desktopIcons.map((i) => i.id));
+					}
+					break;
+				default: if (hit.action.startsWith("dock-")) {
+					e.preventDefault();
+					const id = s.dockApps[Number(hit.action.slice(5)) - 1];
+					if (id) s.openApp(id);
+				} else if (hit.action.startsWith("workspace-") && !typing) {
+					e.preventDefault();
+					const idx = Number(hit.action.slice(10)) - 1;
+					workspacesFn().then((list) => {
+						const ws = list[idx];
+						if (ws) switchWorkspaceFn({ data: { id: ws.id } }).then(() => hydrateWorkspace(ws.id));
+					});
+				}
+			}
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, []);
+	useEffect(() => {
+		const id = window.setTimeout(() => {
+			const ws = useOs.getState().workspaceId;
+			if (!ws) return;
+			saveLayoutFn({ data: {
+				workspaceId: ws,
+				layout: useOs.getState().serialize()
+			} });
+		}, 800);
+		return () => window.clearTimeout(id);
+	}, [windows]);
+	useEffect(() => {
+		const id = window.setTimeout(() => {
+			const ws = useOs.getState().workspaceId;
+			if (!ws) return;
+			saveDesktopFn({ data: {
+				workspaceId: ws,
+				icons: useOs.getState().desktopIcons.map((ic) => ({
+					id: ic.id,
+					appId: ic.appId,
+					path: ic.path,
+					kind: ic.kind ?? (ic.path ? "file" : "app"),
+					x: ic.x,
+					y: ic.y,
+					label: ic.label
+				})),
+				dock: useOs.getState().dockApps,
+				wallpaper: useOs.getState().wallpaperOverride
+			} });
+		}, 900);
+		return () => window.clearTimeout(id);
+	}, [
+		desktopIcons,
+		dockApps,
+		wallpaperOverride
+	]);
+	const paper = wallpaperOverride || settings.wallpaper || "aurora";
+	/** Route a desktop file/app to the app that can actually open it. */
+	function openPath(path, appId) {
+		const name = path.toLowerCase();
+		const s = useOs.getState();
+		if (/\.(png|jpe?g|gif|webp|avif|svg)$/.test(name)) s.openApp("photos", { path });
+		else if (name.endsWith(".zip")) s.openApp("archive", { path });
+		else if (/\.(mp3|wav|ogg|m4a|mp4|webm|mov)$/.test(name)) s.openApp("media", { path });
+		else if (name.endsWith(".pdf")) s.openApp("viewer", { path });
+		else s.openApp(appId || "files", { path });
+	}
+	const activateIcon = (ic) => {
+		if (ic.path) {
+			if (/\.(md|markdown|txt)$/i.test(ic.path) && ic.appId === "notes") useOs.getState().openApp(ic.appId, { path: ic.path });
+			else if (ic.appId) openPath(ic.path, ic.appId);
+			else openPath(ic.path);
+		} else if (ic.appId) useOs.getState().openApp(ic.appId);
+	};
+	return /* @__PURE__ */ jsxs("div", {
+		className: `relative h-full min-h-0 overflow-hidden bg-[var(--bg-app)] ${settings.largePointer ? "large-pointer" : ""}`,
+		onClick: () => {
+			useOs.getState().setStart(false);
+			useOs.getState().setContext(null);
+			useOs.getState().selectIcons([]);
+		},
+		children: [
+			/* @__PURE__ */ jsx(Wallpaper, {
+				id: paper,
+				dim: settings.wallpaperDim
+			}),
+			/* @__PURE__ */ jsx("a", {
+				href: "#desktop-main",
+				className: "sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-surface-3 focus:px-2 focus:py-1",
+				children: "Skip to desktop"
+			}),
+			/* @__PURE__ */ jsx(MenuBar, {
+				now: clock,
+				unread,
+				onStart: () => useOs.getState().setStart(!startOpen),
+				onNotifications: () => useOs.getState().setNotif(!notifOpen),
+				onPalette: () => useOs.getState().setPalette(true),
+				onMission: () => useOs.getState().setMission(true)
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				id: "desktop-main",
+				className: "absolute inset-0 top-9",
+				onContextMenu: (e) => {
+					if (e.target.closest("[data-desk-icon]")) return;
+					e.preventDefault();
+					useOs.getState().setContext({
+						x: e.clientX,
+						y: e.clientY,
+						items: [
+							{
+								label: "Mission Control",
+								action: "mission"
+							},
+							{
+								label: "Tile windows",
+								action: "tile"
+							},
+							{
+								label: "New Files window",
+								action: "files"
+							},
+							{
+								label: "Change wallpaper",
+								action: "wallpaper"
+							}
+						],
+						onAction: (action) => {
+							const s = useOs.getState();
+							if (action === "mission") s.setMission(true);
+							if (action === "tile") s.tile("quad");
+							if (action === "files") s.openApp("files");
+							if (action === "wallpaper") s.openApp("settings");
+						}
+					});
+				},
+				onPointerDown: (e) => {
+					if (e.button !== 0) return;
+					if (e.target.closest("[data-desk-icon]")) return;
+					const rect = e.currentTarget.getBoundingClientRect();
+					const x = e.clientX - rect.left;
+					const y = e.clientY - rect.top;
+					rubberOrigin.current = {
+						x,
+						y
+					};
+					e.currentTarget.setPointerCapture(e.pointerId);
+					useOs.getState().setRubber({
+						x,
+						y,
+						w: 0,
+						h: 0
+					});
+					useOs.getState().selectIcons([]);
+				},
+				onPointerMove: (e) => {
+					const rect = e.currentTarget.getBoundingClientRect();
+					const px = e.clientX - rect.left;
+					const py = e.clientY - rect.top;
+					if (iconDrag.current) {
+						const dx = e.clientX - iconDrag.current.x;
+						const dy = e.clientY - iconDrag.current.y;
+						iconDrag.current = {
+							...iconDrag.current,
+							x: e.clientX,
+							y: e.clientY
+						};
+						useOs.getState().moveIcons(iconDrag.current.ids, dx, dy);
+						return;
+					}
+					if (!rubberOrigin.current) return;
+					const x = Math.min(rubberOrigin.current.x, px);
+					const y = Math.min(rubberOrigin.current.y, py);
+					const w = Math.abs(px - rubberOrigin.current.x);
+					const h = Math.abs(py - rubberOrigin.current.y);
+					useOs.getState().setRubber({
+						x,
+						y,
+						w,
+						h
+					});
+					const ids = useOs.getState().desktopIcons.filter((ic) => ic.x + 80 > x && ic.x < x + w && ic.y + 72 > y && ic.y < y + h).map((ic) => ic.id);
+					useOs.getState().selectIcons(ids);
+				},
+				onPointerUp: () => {
+					rubberOrigin.current = null;
+					iconDrag.current = null;
+					useOs.getState().setRubber(null);
+				},
+				onDragOver: (e) => e.preventDefault(),
+				onDrop: (e) => {
+					e.preventDefault();
+					const vfsPath = e.dataTransfer.getData("application/x-trosmos-path");
+					const rect = e.currentTarget.getBoundingClientRect();
+					const x = e.clientX - rect.left;
+					const y = e.clientY - rect.top;
+					if (vfsPath) {
+						const name = vfsPath.slice(vfsPath.lastIndexOf("/") + 1) || "Item";
+						const icons = useOs.getState().desktopIcons;
+						useOs.getState().setIcons([...icons, {
+							id: `desk_file_${Date.now().toString(16)}`,
+							appId: name.includes(".") ? "editor" : "files",
+							path: vfsPath,
+							kind: "file",
+							x,
+							y,
+							label: name
+						}]);
+						return;
+					}
+					const files = e.dataTransfer.files;
+					if (!files?.length) return;
+					(async () => {
+						for (const file of Array.from(files)) try {
+							const buf = await file.arrayBuffer();
+							const isText = file.type.startsWith("text/") || /\.(md|json|txt|js|ts|css|html|svg)$/i.test(file.name);
+							let created = null;
+							if (isText) created = decode(await createFileFn({ data: {
+								parent: "/Home/Desktop",
+								name: file.name,
+								content: new TextDecoder().decode(buf)
+							} }));
+							else {
+								const bytes = new Uint8Array(buf);
+								let bin = "";
+								for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+								created = decode(await createFileFn({ data: {
+									parent: "/Home/Desktop",
+									name: file.name,
+									content: btoa(bin),
+									encoding: "base64"
+								} }));
+							}
+							if (created?.path) {
+								const icons = useOs.getState().desktopIcons;
+								useOs.getState().setIcons([...icons, {
+									id: `desk_file_${Date.now().toString(16)}_${icons.length}`,
+									appId: /\.(png|jpe?g|gif|webp|svg)$/i.test(file.name) ? "photos" : "editor",
+									path: created.path,
+									kind: "file",
+									x: x + icons.length * 8,
+									y: y + icons.length * 8,
+									label: created.name || file.name
+								}]);
+							}
+						} catch {}
+					})();
+				},
+				children: [settings.showDesktopIcons ? desktopIcons.map((ic) => {
+					const def = ic.appId ? APP_BY_ID[ic.appId] : null;
+					const selected = selection.includes(ic.id);
+					return /* @__PURE__ */ jsxs("button", {
+						type: "button",
+						"data-desk-icon": true,
+						style: {
+							left: ic.x,
+							top: ic.y
+						},
+						"aria-pressed": selected,
+						className: `absolute flex w-20 flex-col items-center gap-1 rounded-xl px-1 py-1 text-center transition-colors ${selected ? "bg-surface-2 ring-1 ring-line-strong" : "hover:bg-surface-1"}`,
+						onPointerDown: (e) => {
+							e.stopPropagation();
+							if (e.shiftKey || e.metaKey || e.ctrlKey) useOs.getState().toggleIcon(ic.id);
+							else if (!selection.includes(ic.id)) useOs.getState().selectIcons([ic.id]);
+							iconDrag.current = {
+								ids: useOs.getState().selection.includes(ic.id) ? useOs.getState().selection : [ic.id],
+								x: e.clientX,
+								y: e.clientY
+							};
+						},
+						onDoubleClick: () => activateIcon(ic),
+						onContextMenu: (e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							useOs.getState().setContext({
+								x: e.clientX,
+								y: e.clientY,
+								items: [{
+									label: "Open",
+									action: "open"
+								}, {
+									label: "Remove from desktop",
+									action: "remove",
+									danger: true
+								}],
+								onAction: (action) => {
+									if (action === "open") activateIcon(ic);
+									if (action === "remove") useOs.getState().setIcons(useOs.getState().desktopIcons.filter((x) => x.id !== ic.id));
+								}
+							});
+						},
+						children: [/* @__PURE__ */ jsx(AppGlyph, {
+							id: ic.appId || "files",
+							icon: def?.icon || "folder",
+							size: 18
+						}), /* @__PURE__ */ jsx("span", {
+							className: "line-clamp-2 text-[11px] leading-tight text-fg drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]",
+							children: def?.name || ic.label || "Item"
+						})]
+					}, ic.id);
+				}) : null, rubber ? /* @__PURE__ */ jsx("div", {
+					className: "pointer-events-none absolute border border-[var(--accent)] bg-[var(--accent-soft)]",
+					style: {
+						left: rubber.x,
+						top: rubber.y,
+						width: rubber.w,
+						height: rubber.h
+					}
+				}) : null]
+			}),
+			/* @__PURE__ */ jsx(WidgetLayer, { now: clock }),
+			snap ? /* @__PURE__ */ jsx("div", {
+				className: "pointer-events-none absolute rounded-2xl border-2 border-[var(--accent)] bg-[var(--accent-soft)]",
+				style: {
+					left: snap.x,
+					top: snap.y,
+					width: snap.w,
+					height: snap.h,
+					zIndex: 40
+				}
+			}) : null,
+			windows.map((w) => /* @__PURE__ */ jsx(WindowFrame, { win: w }, w.id)),
+			/* @__PURE__ */ jsx(Dock, {}),
+			/* @__PURE__ */ jsx(StartMenu, {}),
+			/* @__PURE__ */ jsx(CommandPalette, {}),
+			/* @__PURE__ */ jsx(NotificationCenter, {}),
+			/* @__PURE__ */ jsx(WindowSwitcher, {}),
+			/* @__PURE__ */ jsx(MissionControl, {}),
+			/* @__PURE__ */ jsx(ContextMenu, {}),
+			/* @__PURE__ */ jsx(WorkspaceStrip, { onSwitch: hydrateWorkspace }),
+			/* @__PURE__ */ jsx(MobileBar, {}),
+			/* @__PURE__ */ jsx(Toasts, {}),
+			/* @__PURE__ */ jsx(LockOverlay, {}),
+			boot.isError ? /* @__PURE__ */ jsx("div", {
+				role: "alert",
+				className: "absolute bottom-24 left-1/2 z-[90] -translate-x-1/2 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger",
+				children: "Trosmos could not load your workspace. Reload — if it keeps failing, sign out and back in."
+			}) : null
+		]
+	});
+}
+function WorkspaceStrip({ onSwitch }) {
+	const [list, setList] = useState([]);
+	useEffect(() => {
+		workspacesFn().then((w) => setList(w)).catch(() => setList([]));
+	}, []);
+	if (list.length < 2) return null;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "absolute bottom-4 left-3 z-40 hidden flex-col items-start gap-1.5 lg:flex",
+		"aria-label": "Workspaces",
+		children: [/* @__PURE__ */ jsx(Layers, {
+			size: 12,
+			className: "mb-0.5 text-faint",
+			"aria-hidden": true
+		}), list.map((w) => {
+			const active = w.is_active === true || w.is_active === "t";
+			return /* @__PURE__ */ jsx("button", {
+				type: "button",
+				title: w.name,
+				"aria-label": `Switch to ${w.name}`,
+				className: `h-1.5 rounded-full transition-all ${active ? "w-6 bg-[var(--accent)]" : "w-1.5 bg-surface-3 hover:bg-line-strong"}`,
+				onClick: async () => {
+					await switchWorkspaceFn({ data: { id: w.id } });
+					await onSwitch(w.id);
+					setList(await workspacesFn());
+				}
+			}, w.id);
+		})]
+	});
+}
+/** Bottom bar on phones: the five pinned apps plus the launcher. */
+function MobileBar() {
+	const mobile = useOs((s) => s.mobileApp);
+	const dock = useOs((s) => s.dockApps);
+	return /* @__PURE__ */ jsx("nav", {
+		"aria-label": "Mobile dock",
+		className: "glass-strong absolute bottom-0 left-0 right-0 z-[65] flex items-center justify-around rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] pt-1.5 md:hidden",
+		children: dock.slice(0, 5).map((id) => {
+			const def = APP_BY_ID[id];
+			if (!def) return null;
+			return /* @__PURE__ */ jsxs("button", {
+				type: "button",
+				className: `flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 ${mobile === id ? "text-fg" : "text-muted"}`,
+				onClick: () => useOs.getState().openApp(id),
+				"aria-label": def.name,
+				children: [/* @__PURE__ */ jsx(AppGlyph, {
+					id,
+					icon: def.icon,
+					size: 16
+				}), /* @__PURE__ */ jsx("span", {
+					className: "text-[9px] leading-none",
+					children: def.name.split(" ")[0]
+				})]
+			}, id);
+		})
+	});
+}
+export { isValidPin as a, isBrowserOnline as c, hashPin as i, useOs as l, AppGlyph as n, UserButton as o, patchSettings as r, enqueueLocal as s, DesktopShell as t };
