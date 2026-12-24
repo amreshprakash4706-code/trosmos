@@ -1,0 +1,1 @@
+import{t as e}from"./Desktop-BJQ4sebg.js";import{t}from"./HomeGate-DAwtc0WZ.js";import{t as n}from"./jsx-runtime-gGIMCLGM.js";var r=n();function i(){return(0,r.jsx)(t,{children:(0,r.jsx)(e,{})})}export{i as component};

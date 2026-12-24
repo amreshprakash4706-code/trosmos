@@ -120,13 +120,19 @@ const baseURL = explicitBaseURL ?? {
 
 // Origins Better Auth accepts on credentialed POSTs (sign-up/sign-in, etc.).
 // Missing entries here surface as FORBIDDEN "Invalid origin".
+// Cloudflare Pages apps live on <project>.pages.dev; trust the wildcard so
+// sign-in works whether or not BETTER_AUTH_URL is injected, and so preview
+// deployments (also on *.pages.dev) are covered.
+const PAGES_ORIGINS: string[] = ["*.pages.dev"];
 const trustedOrigins: string[] = explicitBaseURL
-  ? [explicitBaseURL, ...LOCAL_DEV_ORIGINS]
+  ? [explicitBaseURL, ...PAGES_ORIGINS, ...PAGES_ORIGINS.flatMap((h) => [`https://${h}`, `http://${h}`]), ...LOCAL_DEV_ORIGINS]
   : [
       // Host wildcards (matched against Origin's host)
       ...previewAllowedHosts,
+      ...PAGES_ORIGINS,
       // Full-origin wildcards (matched against Origin)
       ...previewAllowedHosts.flatMap((host) => [`https://${host}`, `http://${host}`]),
+      ...PAGES_ORIGINS.flatMap((host) => [`https://${host}`, `http://${host}`]),
       ...LOCAL_DEV_ORIGINS,
     ];
 
