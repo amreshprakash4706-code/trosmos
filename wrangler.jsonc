@@ -1,0 +1,16 @@
+{
+	// Cloudflare Workers deployment config for Trosmos OS.
+	//
+	// `npm run build` emits the worker bundle + static assets under
+	// `.cloudflare/output/v1/workers/default/` (see vite.config.ts, the
+	// `@cloudflare/vite-plugin` with `viteEnvironment: { name: "ssr" }`).
+	//
+	// Deploy with: npx wrangler deploy
+	name = "trosmos"
+	main = ".cloudflare/output/v1/workers/default/bundle/index.js"
+	compatibility_date = "2026-12-24"
+	compatibility_flags = ["nodejs_compat"]
+
+	[[assets]]
+		directory = ".cloudflare/output/v1/workers/default/assets"
+		binding = "ASSETS"

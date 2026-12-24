@@ -34,5 +34,7 @@ fi
 # Free a stale preview server before starting a fresh one.
 node scripts/preview.mjs stop >>"$LOG_DIR/preview.log" 2>&1 || true
 
-nohup npm run dev >>"$LOG_DIR/dev.log" 2>&1 &
-echo "[startup] dev server starting on 0.0.0.0:8080 (log: $LOG_DIR/dev.log)"
+# Serve the Flutter web build output (Trosmos OS launcher) on 0.0.0.0:8080.
+export FLUTTER_WEB_ROOT="../_launcher_src/build/web"
+nohup node scripts/serve-flutter.mjs >>"$LOG_DIR/dev.log" 2>&1 &
+echo "[startup] Flutter web server starting on 0.0.0.0:8080 (log: $LOG_DIR/dev.log)"
