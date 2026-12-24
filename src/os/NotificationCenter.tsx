@@ -6,6 +6,8 @@ import {
   listNotificationsFn,
   markNotifFn,
   notificationActionFn,
+  safeArray,
+  asArray,
 } from "@/lib/trosmos/api";
 import { useOs } from "./store";
 
@@ -31,10 +33,12 @@ function parseNotifData(raw: string | null | undefined): { kind?: string; id?: s
 export function useNotifications() {
   const query = useQuery({
     queryKey: ["trosmos-notifs"],
-    queryFn: () => listNotificationsFn(),
+    // Static SPA: safeArray short-circuits to [] instead of calling /_server
+    // (which returns index.html, not JSON).
+    queryFn: () => safeArray<Notif>(listNotificationsFn),
     refetchInterval: 15_000,
   });
-  const rows = (query.data as Notif[] | undefined) ?? [];
+  const rows = asArray<Notif>(query.data);
   const unread = rows.filter((n) => n.is_read !== true && n.is_read !== "t" && n.is_read !== 1).length;
   return { query, rows, unread };
 }

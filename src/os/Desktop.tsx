@@ -5,13 +5,16 @@ import {
   applyMutationFn,
   bootOs,
   createFileFn,
+  decode,
+  isStaticSPA,
+  asArray,
+  safeArray,
   loadDesktopFn,
   loadLayoutFn,
   saveDesktopFn,
   saveLayoutFn,
   switchWorkspaceFn,
   workspacesFn,
-  decode,
 } from "@/lib/trosmos/api";
 import { APP_BY_ID } from "@/lib/trosmos/catalog";
 import { flushQueue, listQueued } from "@/lib/trosmos/offline";
@@ -61,7 +64,25 @@ export function DesktopShell() {
   useThemeSync();
   const { unread } = useNotifications();
 
-  const boot = useQuery({ queryKey: ["trosmos-boot"], queryFn: () => bootOs() });
+  const boot = useQuery({
+    queryKey: ["trosmos-boot"],
+    queryFn: async () => {
+      // Static SPA: no server endpoints — seed local defaults instead of
+      // fetching /_server (which returns index.html, not JSON).
+      if (isStaticSPA) {
+        return {
+          settings: {},
+          workspaces: [{ id: "default", name: "Home", is_active: true }],
+          notifications: [],
+          apps: [],
+          favorites: [],
+          recent: [],
+          reminders: [],
+        };
+      }
+      return bootOs();
+    },
+  });
 
   async function hydrateWorkspace(workspaceId: string) {
     useOs.getState().setWorkspace(workspaceId);
@@ -87,9 +108,16 @@ export function DesktopShell() {
       settings: typeof settings;
       workspaces: Array<{ id: string; is_active: boolean | string }>;
     };
+    // Static SPA: no server endpoints — finish hydration with local defaults.
+    if (isStaticSPA) {
+      useOs.getState().setSettings(data.settings ?? {});
+      useOs.getState().setHydrated(true);
+      useOs.getState().setLayoutReady(true);
+      return;
+    }
     useOs.getState().setSettings(data.settings);
     useOs.getState().setHydrated(true);
-    const active = data.workspaces.find((w) => w.is_active === true || w.is_active === "t");
+    const active = asArray(data.workspaces).find((w) => w.is_active === true || w.is_active === "t");
     if (!active) {
       useOs.getState().setLayoutReady(true);
       return;
@@ -621,9 +649,7 @@ export function DesktopShell() {
 function WorkspaceStrip({ onSwitch }: { onSwitch: (id: string) => Promise<void> }) {
   const [list, setList] = useState<Array<{ id: string; name: string; is_active: boolean | string }>>([]);
   useEffect(() => {
-    void workspacesFn()
-      .then((w) => setList(w as typeof list))
-      .catch(() => setList([]));
+    void safeArray(workspacesFn).then((w) => setList(w as typeof list));
   }, []);
   if (list.length < 2) return null;
   return (
@@ -641,7 +667,7 @@ function WorkspaceStrip({ onSwitch }: { onSwitch: (id: string) => Promise<void> 
             onClick={async () => {
               await switchWorkspaceFn({ data: { id: w.id } });
               await onSwitch(w.id);
-              setList((await workspacesFn()) as typeof list);
+              setList((await safeArray(workspacesFn)) as typeof list);
             }}
           />
         );

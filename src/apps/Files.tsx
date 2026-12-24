@@ -51,6 +51,7 @@ import {
   versionsFn,
   zipCreateFn,
   zipExtractFn,
+  safeArray,
   decode,
 } from "@/lib/trosmos/api";
 import type { FileComment, ShareGrant, VfsNode } from "@/lib/trosmos/types";
@@ -136,14 +137,14 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
     setError(null);
     try {
       if (mode === "trash") {
-        setTrash(decode<VfsNode[]>(await listTrashFn(), []));
+        setTrash(await safeArray<VfsNode>(() => listTrashFn(), []));
       } else {
-        setItems(decode<VfsNode[]>(await listDirFn({ data: { path, sort, q } }), []));
+        setItems(await safeArray<VfsNode>(() => listDirFn({ data: { path, sort, q } }), []));
       }
-      setFavs(decode<Array<{ path: string; title: string | null }>>(await listFavoritesFn(), []));
-      setRecents(decode<typeof recents>(await recentFn(), []));
-      setAllTags(decode<typeof allTags>(await listTagsFn({ data: {} }), []));
-      setShares(decode<ShareGrant[]>(await listSharesFn(), []));
+      setFavs(await safeArray<{ path: string; title: string | null }>(() => listFavoritesFn(), []));
+      setRecents(await safeArray(() => recentFn(), []));
+      setAllTags(await safeArray(() => listTagsFn({ data: {} }), []));
+      setShares(await safeArray<ShareGrant>(() => listSharesFn(), []));
     } catch (e) {
       setError(errMsg(e));
     } finally {
@@ -183,8 +184,8 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
     if (!primary || inspector === "none") return;
     void (async () => {
       try {
-        if (inspector === "comments") setComments(decode<FileComment[]>(await listCommentsFn({ data: { path: primary.path } }), []));
-        if (inspector === "tags") setTags(decode<string[]>(await listTagsFn({ data: { path: primary.path } }), []));
+        if (inspector === "comments") setComments(await safeArray<FileComment>(() => listCommentsFn({ data: { path: primary.path } }), []));
+        if (inspector === "tags") setTags(await safeArray<string>(() => listTagsFn({ data: { path: primary.path } }), []));
       } catch (e) {
         setError(errMsg(e));
       }
@@ -342,7 +343,7 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
       } else if (action === "share") {
         const share = decode<{ token: string }>(await createShareFn({ data: { path: n.path, title: n.name } }));
         setInspector("share");
-        setShares(decode<ShareGrant[]>(await listSharesFn(), []));
+        setShares(await safeArray<ShareGrant>(() => listSharesFn(), []));
         const link = shareUrl(share.token);
         const copied = await copyText(link);
         setShareNotice(
@@ -467,7 +468,7 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
                 className="truncate rounded-lg px-2 py-1.5 text-left text-muted hover:bg-surface-2"
                 onClick={async () => {
                   setMode("files");
-                  setItems(decode<VfsNode[]>(await filesByTagFn({ data: { tag: t.tag } }), []));
+                  setItems(await safeArray<VfsNode>(() => filesByTagFn({ data: { tag: t.tag } }), []));
                 }}
               >
                 #{t.tag} · {t.count}
@@ -560,7 +561,7 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
                 setSplitItems(null);
                 return;
               }
-              setSplitItems(decode<VfsNode[]>(await listDirFn({ data: { path: splitPath } }), []));
+              setSplitItems(await safeArray<VfsNode>(() => listDirFn({ data: { path: splitPath } }), []));
             }}
           >
             {splitItems ? "Close split" : "Split"}
@@ -705,7 +706,7 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
                   onChange={(e) => setSplitPath(e.target.value)}
                   className="min-w-0 flex-1 rounded-lg border border-line bg-surface-1 px-2 py-1 text-xs"
                 />
-                <GhostBtn onClick={() => void listDirFn({ data: { path: splitPath } }).then((rows) => setSplitItems(decode<VfsNode[]>(rows, [])))}>Go</GhostBtn>
+                <GhostBtn onClick={() => void safeArray<VfsNode>(() => listDirFn({ data: { path: splitPath } })).then((rows) => setSplitItems(rows))}>Go</GhostBtn>
               </div>
               {splitItems.map((n) => (
                 <button
@@ -760,7 +761,10 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
             <GhostBtn
               onClick={async () => {
                 if (!primary) return;
-                setVersions(decode<VersionSet>(await versionsFn({ data: { path: primary.path } })));
+                const fetched = await versionsFn({ data: { path: primary.path } });
+                setVersions(
+                  (fetched && typeof fetched === "object" && !Array.isArray(fetched) ? fetched : { versions: [] }) as VersionSet,
+                );
               }}
             >
               Versions
@@ -838,7 +842,7 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
                       danger
                       onClick={async () => {
                         await deleteCommentFn({ data: { id: c.id } });
-                        setComments(decode<FileComment[]>(await listCommentsFn({ data: { path: primary.path } }), []));
+                        setComments(await safeArray<FileComment>(() => listCommentsFn({ data: { path: primary.path } }), []));
                       }}
                     >
                       Delete
@@ -852,7 +856,7 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
                     if (!commentBody.trim()) return;
                     await addCommentFn({ data: { path: primary.path, body: commentBody } });
                     setCommentBody("");
-                    setComments(decode<FileComment[]>(await listCommentsFn({ data: { path: primary.path } }), []));
+                    setComments(await safeArray<FileComment>(() => listCommentsFn({ data: { path: primary.path } }), []));
                   }}
                 >
                   <input
@@ -885,7 +889,7 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
                           danger
                           onClick={async () => {
                             await revokeShareFn({ data: { id: s.id } });
-                            setShares(decode<ShareGrant[]>(await listSharesFn(), []));
+                            setShares(await safeArray<ShareGrant>(() => listSharesFn(), []));
                           }}
                         >
                           Revoke
@@ -896,7 +900,7 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
                 <GhostBtn
                   onClick={async () => {
                     const share = decode<{ token: string }>(await createShareFn({ data: { path: primary.path, title: primary.name } }));
-                    setShares(decode<ShareGrant[]>(await listSharesFn(), []));
+                    setShares(await safeArray<ShareGrant>(() => listSharesFn(), []));
                     const link = shareUrl(share.token);
                     setShareNotice(
                       (await copyText(link))
@@ -914,7 +918,7 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
         {versions ? (
           <div className="border-t border-line p-3 text-xs">
             <div className="mb-1 text-muted">Versions of {versions.path}</div>
-            {versions.versions.map((v) => (
+            {versions?.versions?.map((v) => (
               <div key={v.version} className="flex items-center justify-between py-0.5">
                 <span>
                   v{v.version} {v.current ? "(current)" : ""} · {v.size} bytes
@@ -923,7 +927,10 @@ export function FilesApp({ payload }: { payload?: { path?: string } }) {
                   <GhostBtn
                     onClick={async () => {
                       await restoreVersionFn({ data: { path: versions.path, version: v.version } });
-                      setVersions(decode<VersionSet>(await versionsFn({ data: { path: versions.path } })));
+                      const fetched = await versionsFn({ data: { path: versions.path } });
+                      setVersions(
+                        (fetched && typeof fetched === "object" && !Array.isArray(fetched) ? fetched : { versions: [] }) as VersionSet,
+                      );
                     }}
                   >
                     Restore

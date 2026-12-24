@@ -1,0 +1,1 @@
+import{t as e}from"./Desktop-qeeHT4Bs.js";import{t}from"./HomeGate-DX2nS8Gf.js";import{L as n}from"./index-CsxXvU7m.js";var r=n();function i(){return r.jsx(t,{children:r.jsx(e,{})})}export{i as component};

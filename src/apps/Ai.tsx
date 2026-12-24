@@ -5,9 +5,11 @@ import {
   aiConversationFn,
   aiConversationsFn,
   aiDeleteConvFn,
+  asArray,
   aiStatusFn,
   aiUpdateConvFn,
   decode,
+  safeArray,
 } from "@/lib/trosmos/api";
 import { Empty, GhostBtn, errMsg } from "./ui";
 import { useOs } from "@/os/store";
@@ -31,7 +33,7 @@ export function AiApp() {
 
   useEffect(() => {
     void aiStatusFn().then(setStatus);
-    void aiConversationsFn().then((c) => setConvos(c as Convo[]));
+    void safeArray<Convo>(aiConversationsFn).then((c) => setConvos(c));
   }, []);
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export function AiApp() {
         ...m,
         { role: "assistant", text: res.text, pending: res.pending as Array<Record<string, unknown>> },
       ]);
-      setConvos((await aiConversationsFn()) as Convo[]);
+      setConvos(await safeArray<Convo>(aiConversationsFn));
     } catch (e) {
       setError(errMsg(e));
     } finally {
@@ -83,10 +85,10 @@ export function AiApp() {
                 onClick={async () => {
                   setCid(c.id);
                   const full = (await aiConversationFn({ data: { id: c.id } })) as {
-                    messages: Array<{ role: string; content: string }>;
+                    messages: unknown;
                   };
                   setMsgs(
-                    (full.messages as Array<{ role: string; content: string }>).map((m) => ({
+                    (asArray(full.messages) as Array<{ role: string; content: string }>).map((m) => ({
                       role: m.role === "assistant" ? "assistant" : "user",
                       text: m.content,
                     })),
@@ -113,7 +115,7 @@ export function AiApp() {
                   if (!cid) return;
                   const cur = convos.find((c) => c.id === cid);
                   await aiUpdateConvFn({ data: { id: cid, pinned: !truthy(cur?.pinned) } });
-                  setConvos((await aiConversationsFn()) as Convo[]);
+                  setConvos(await safeArray<Convo>(aiConversationsFn));
                 }}
               >
                 Pin
@@ -124,7 +126,7 @@ export function AiApp() {
                   const name = window.prompt("Conversation name", convos.find((c) => c.id === cid)?.title || "");
                   if (!name) return;
                   await aiUpdateConvFn({ data: { id: cid, title: name } });
-                  setConvos((await aiConversationsFn()) as Convo[]);
+                  setConvos(await safeArray<Convo>(aiConversationsFn));
                 }}
               >
                 Rename
@@ -135,7 +137,7 @@ export function AiApp() {
                   await aiDeleteConvFn({ data: { id: cid } });
                   setCid(null);
                   setMsgs([]);
-                  setConvos((await aiConversationsFn()) as Convo[]);
+                  setConvos(await safeArray<Convo>(aiConversationsFn));
                 }}
               >
                 Delete
@@ -156,7 +158,7 @@ export function AiApp() {
               className={`max-w-[90%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${m.role === "user" ? "ml-auto bg-[var(--accent)]/30" : "bg-surface-1"}`}
             >
               <div className="whitespace-pre-wrap">{m.text}</div>
-              {m.pending?.map((p) => (
+              {(asArray(m.pending) as Array<Record<string, unknown>>).map((p) => (
                 <div key={String(p.invocationId)} className="mt-2 rounded-xl border border-amber-400/30 bg-amber-500/10 p-2">
                   <div className="text-xs text-amber-100">{String(p.summary || p.tool)}</div>
                   <div className="mt-1 flex gap-2">

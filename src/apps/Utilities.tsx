@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import {
   activityFn,
+  asArray,
   clipboardClearFn,
   clipboardListFn,
   clipboardPushFn,
   listAppsFn,
   listDirFn,
   listJobsFn,
+  safeArray,
   workspacesFn,
   createWorkspaceFn,
   deleteWorkspaceFn,
@@ -208,7 +210,7 @@ export function ClockApp() {
 export function ClipboardApp() {
   const [items, setItems] = useState<Array<{ id: string; text: string; created_at: string }>>([]);
   async function refresh() {
-    setItems((await clipboardListFn()) as typeof items);
+    setItems(await safeArray<{ id: string; text: string; created_at: string }>(clipboardListFn, []));
   }
   useEffect(() => {
     void refresh();
@@ -442,10 +444,13 @@ export function ArchiveApp({ payload }: { payload?: { path?: string } }) {
         entries: Array<{ path: string; isDir: boolean; size: number }>;
         skipped: string[];
       }>(await zipListFn({ data: { path: p } }));
+      const entries = asArray((listed as { entries?: unknown })?.entries);
       setPath(p);
-      setEntries(listed.entries);
+      setEntries(entries);
       setInfo(
-        `${listed.name} · ${listed.size} bytes stored · ${listed.uncompressed} uncompressed · ${listed.entries.length} entries${listed.skipped.length ? ` · skipped ${listed.skipped.length}` : ""}`,
+        `${listed.name} · ${listed.size} bytes stored · ${listed.uncompressed} uncompressed · ${entries.length} entries${
+          listed.skipped ? ` · skipped ${listed.skipped.length}` : ""
+        }`,
       );
     } catch (e) {
       setError(errMsg(e));
@@ -594,7 +599,7 @@ export function SearchApp() {
   const [hits, setHits] = useState<Array<{ id: string; kind: string; title: string; subtitle?: string; path?: string }>>([]);
   const [hist, setHist] = useState<Array<{ query: string }>>([]);
   useEffect(() => {
-    void searchHistoryFn().then((h) => setHist(h as typeof hist));
+    void safeArray<{ query: string }>(searchHistoryFn).then((h) => setHist(h));
   }, []);
   return (
     <div className="flex h-full flex-col p-3">
@@ -604,8 +609,8 @@ export function SearchApp() {
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={async (e) => {
           if (e.key === "Enter" && q.trim()) {
-            const res = decode<{ results: typeof hits }>(await searchFn({ data: { query: q } }), { results: [] });
-            setHits(res.results);
+            const res = await searchFn({ data: { query: q } });
+            setHits(asArray((res as { results?: unknown })?.results) as typeof hits);
           }
         }}
         placeholder="Search files, notes, tasks, apps…"
@@ -647,7 +652,7 @@ export function MonitorApp() {
   const [mem, setMem] = useState<number | null>(null);
   async function refresh() {
     setStats(decode<{ used: number; limit: number; files: number }>(await statsFn()));
-    setJobs((await listJobsFn()) as typeof jobs);
+    setJobs(await safeArray<{ id: string; title: string; status: string; progress: number; error: string | null }>(listJobsFn, []));
     const anyPerf = performance as Performance & { memory?: { usedJSHeapSize: number } };
     setMem(anyPerf.memory?.usedJSHeapSize ?? null);
   }
@@ -736,7 +741,7 @@ export function ActivityApp() {
 export function WorkspacesApp() {
   const [list, setList] = useState<Array<{ id: string; name: string; is_active: boolean | string; color: string | null }>>([]);
   async function refresh() {
-    setList((await workspacesFn()) as typeof list);
+    setList(await safeArray(workspacesFn, []));
   }
   useEffect(() => {
     void refresh();
@@ -812,7 +817,7 @@ export function AppsLibrary() {
     }>
   >([]);
   useEffect(() => {
-    void listAppsFn().then((rows) => setApps(decode(rows, [])));
+    void safeArray(listAppsFn).then((rows) => setApps(decode(rows, [])));
   }, []);
   return (
     <div className="h-full overflow-auto p-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

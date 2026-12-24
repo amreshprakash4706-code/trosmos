@@ -10,7 +10,7 @@ import {
   startOfWeek,
   isSameDay,
 } from "date-fns";
-import { createEventFn, deleteEventFn, listEventsExpandedFn, listTodosFn, updateEventFn } from "@/lib/trosmos/api";
+import { createEventFn, deleteEventFn, listEventsExpandedFn, listTodosFn, safeArray, updateEventFn } from "@/lib/trosmos/api";
 import { GhostBtn, Toolbar, errMsg } from "./ui";
 import { useOs } from "@/os/store";
 
@@ -44,11 +44,16 @@ export function CalendarApp({ payload }: { payload?: { eventId?: string } }) {
 
   async function refresh() {
     try {
-      const rows = (await listEventsExpandedFn({
-        data: { from: range.from.toISOString(), to: addDays(range.to, 1).toISOString() },
-      })) as Ev[];
-      setEvents(rows);
-      setTodos((await listTodosFn({ data: {} })) as Array<{ id: string; title: string; due_at: string | null }>);
+      setEvents(
+        await safeArray<Ev>(() =>
+          listEventsExpandedFn({
+            data: { from: range.from.toISOString(), to: addDays(range.to, 1).toISOString() },
+          }),
+        ),
+      );
+      setTodos(
+        await safeArray<{ id: string; title: string; due_at: string | null }>(() => listTodosFn({ data: {} }), []),
+      );
     } catch (e) {
       setError(errMsg(e));
     }

@@ -7,6 +7,7 @@ import {
   deleteTodoFn,
   filterTodosFn,
   listTodosFn,
+  safeArray,
   updateTodoFn,
 } from "@/lib/trosmos/api";
 import { enqueueLocal, isBrowserOnline } from "@/lib/trosmos/offline";
@@ -45,10 +46,10 @@ export function TasksApp({ payload }: { payload?: { taskId?: string } }) {
   async function refresh() {
     try {
       if (filter === "all" || filter === "open" || filter === "done" || filter === "high") {
-        setTodos((await listTodosFn({ data: { workspaceId } })) as Todo[]);
+        setTodos(await safeArray<Todo>(() => listTodosFn({ data: { workspaceId } }), []));
       } else {
         const due = filter === "overdue" || filter === "today" || filter === "upcoming" ? filter : undefined;
-        setTodos((await filterTodosFn({ data: { due, workspaceId } })) as Todo[]);
+        setTodos(await safeArray<Todo>(() => filterTodosFn({ data: { due, workspaceId } }), []));
       }
     } catch (e) {
       setError(errMsg(e));

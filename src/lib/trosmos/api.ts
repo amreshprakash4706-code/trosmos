@@ -28,6 +28,25 @@ export function decode<T>(value: unknown, fallback?: T): T {
   return value as T;
 }
 
+/** True in the shipped static-SPA build: `VITE_AUTH_ENABLED=false`, no server endpoints. */
+export const isStaticSPA = import.meta.env.VITE_AUTH_ENABLED === "false";
+
+/** Coerce any server response (incl. the HTML `index.html` a static SPA serves for `/_server` routes) to an array. */
+export function asArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? value : [];
+}
+
+/**
+ * Fetch an array from a server function. In static SPA mode the server doesn't
+ * exist, so return the local fallback instead of hitting the network and
+ * receiving `index.html`. Outside static SPA mode the error propagates so the
+ * caller's own try/catch can surface it.
+ */
+export async function safeArray<T>(fn: () => Promise<unknown>, fallback: T[] = []): Promise<T[]> {
+  if (isStaticSPA) return fallback;
+  return asArray(await fn());
+}
+
 export const bootOs = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
